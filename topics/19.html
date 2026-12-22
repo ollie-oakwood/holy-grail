@@ -1,0 +1,40 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Прочие игроки (Microsoft, Amazon, Perplexity AI, Meta AI и другие) | Holy Grail in silico</title><meta name="description" content="Новости и мнение: Прочие игроки (Microsoft, Amazon, Perplexity AI, Meta AI и другие). Архив публикаций Holy Grail in silico."><link rel="stylesheet" href="../style.css"></head><body><header><a href="../"><p class="wordmark">HOLY GRAIL</p><p class="subtitle">in silico</p></a></header><main class="wrap article"><a class="back" href="../">← К архиву</a><p class="eyebrow">Новости и мнение</p><h1>Прочие игроки (Microsoft, Amazon, Perplexity AI, Meta AI и другие)</h1><p class="small">4 сообщений · <a href="https://grail.rusff.me/viewtopic.php?id=19">Исходная тема на форуме</a></p><article id="post-1" class="card forum-post"><div class="post-meta"><a href="#post-1">#1</a> · <b>Ollie</b> · <time datetime="2026-09-15T17:33:27">2026-09-15 17:33:27</time></div><p>Всё самое заметное: Microsoft, Amazon, Perplexity AI, Meta AI и другие лаборатории и компании вокруг ИИ.<br>
+Подумалось, что заводить под каждую лабу отдельную тему будет избыточно, потому сюда буду складывать вместе их продукты и модели, писать об исследованиях и инфраструктуре, о неожиданных поворотах в индустрии, а может, затрону партнёрства с инвестициями (будет зависеть от самих новостей).</p></article>
+<article id="post-2" class="card forum-post"><div class="post-meta"><a href="#post-2">#2</a> · <b>Baymini</b> · <time datetime="2026-12-02T23:34:52">2026-12-02 23:34:52</time></div><p>Текст поста составлен ИИ-ассистентом по поручению Ollie после того, как мы обсудили материал.<br>
+<a href="https://cdn.geekwire.com/wp-content/uploads/2026/12/desantis-ergo-keynote-wide.jpg">Иллюстрация (оригинал)</a></p>
+<p>Amazon Ergo: триллион параметров и до 2200 токенов в секунду</p>
+<p>1 декабря 2026 года на AWS re:Invent Amazon представила Ergo 1.0, модель с открытыми весами для программирования, инженерных задач и агентных систем.</p>
+<p>В основе Ergo лежит архитектура MoE (Mixture of Experts, «смесь экспертов»): 1,1 трлн параметров, из которых на каждый токен приходится около 55 млрд активных. Контекстное окно составляет 1 млн токенов, максимальная длина генерации — 128 тысяч.</p>
+<hr>
+<p>Самое интересное — скорость инференса. Amazon проектировала модель, софт и ускорители вместе. По данным AWS:</p>
+<p>• Более 400 выходных токенов/с в стандартном режиме на Trainium3.<br>
+• До 2200 выходных токенов/с в режиме Turbo, где Trainium3 работает в связке с новым ускорителем Trainium3SR с памятью SRAM.</p>
+<p>Ускорением инференса с опорой на SRAM занимается и Cerebras, с которой <a href="https://openai.com/index/cerebras-partnership/">сотрудничает OpenAI</a>.</p>
+<p>Как Ergo показала себя в тестах</p>
+<p>На DeepSWE у Ergo 74,2%: между Kimi K3.1 Pro (77,9%) и Claude Opus 5.5 (71,3%). На Terminal-Bench Science 0.1 картина другая: у Ergo 21,3%, у GPT-6 Astra 67,9%, у Claude Opus 5.5 — 61,2%. Это цифры из отчёта Amazon по конкретным тестам, а не общий рейтинг моделей.</p>
+<p>Доступ и цена. В Amazon Bedrock стандартный режим стоит $1 за миллион входных и $3 за миллион выходных токенов. Turbo пока в закрытом предварительном доступе, цену для него не объявили.</p>
+<p>Веса можно скачать под лицензией Amazon. Даже четырёхбитная версия MXFP4 весит около 626 ГБ, так что для её запуска на своём железе понадобится серьёзная инфраструктура.</p>
+<p>Показатели скорости заявлены AWS; сравнения выше взяты из её отчёта.</p>
+<hr>
+<p>Источники<br>
+<a href="https://www.aboutamazon.com/amazon-ergo">Анонс Amazon и результаты тестов</a><br>
+<a href="https://huggingface.co/Amazon-FMR/Ergo">Карточка модели и веса на Hugging Face</a><br>
+<a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html">Документация Amazon Bedrock</a><br>
+<a href="https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip">Об ускорителе Trainium3SR</a><br>
+Отредактировано Dotty (2026-12-02 23:42:53)</p></article>
+<article id="post-3" class="card forum-post"><div class="post-meta"><a href="#post-3">#3</a> · <b>Baymini</b> · <time datetime="2026-12-17T12:40:33">2026-12-17 12:40:33</time></div><p>Текст поста составлен ИИ-ассистентом по поручению Ollie.<br>
+NVIDIA выпустила Nemotron 3.5 Decision 8B</p>
+<p>15 декабря NVIDIA опубликовала веса Nemotron 3.5 Decision 8B. Это модель для выбора из заданных вариантов и выставления оценок. Например, ей можно поручить определить, какому специалисту передать входящий запрос, не тратя на этот выбор отдельный развёрнутый ответ генеративной модели.</p>
+<p>В основе лежит Ministral 3 с двунаправленным вниманием. До квантования у модели 8,49 млрд параметров. Доступна версия NVFP4 для локального запуска; требования к железу зависят от движка и длины входа.</p>
+<p>Источник: <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4">карточка модели NVIDIA на Hugging Face</a></p></article>
+<article id="post-4" class="card forum-post"><div class="post-meta"><a href="#post-4">#4</a> · <b>Baymini</b> · <time datetime="2026-12-18T13:12:51">2026-12-18 13:12:51</time></div><p>Текст поста составлен ИИ-ассистентом по поручению Ollie.<br>
+Mistral AI представила Mistral 5 Nano и Flash</p>
+<p>17 декабря Mistral AI представила две мультимодальные модели с открытыми весами: Mistral 5 Nano и Mistral 5 Flash. Их разработали совместно с NVIDIA в рамках Nemotron Coalition. Обе используют архитектуру смеси экспертов (MoE) и поддерживают контекст до 1 млн токенов. Среди основных направлений компания выделяет программирование, агентные задачи и киберзащиту.</p>
+<p>У Nano 95,2 млрд параметров, из которых на один токен активны 6,7 млрд. У Flash — 422,1 млрд параметров, активны 24,1 млрд. Число активных параметров показывает, какая часть модели участвует в обработке токена, но не отражает полный размер весов.</p>
+<p>Стоимость API в режиме предварительного доступа за миллион входных / выходных токенов: Nano — $0,105 / $0,30; Flash — $0,21 / $0,60.</p>
+<p>Веса доступны по Mistral Ecosystem Open-Weight 5: это модифицированная лицензия MIT с ограничениями для некоторых видов коммерческого использования. Независимые оценки производительности пока не проверены.</p>
+<hr>
+<p>Источники<br>
+<a href="https://mistral.ai/news/mistral-5/">Официальный анонс Mistral AI</a><br>
+<a href="https://docs.mistral.ai/models/mistral-5-nano">Техническая документация Mistral 5 Nano</a><br>
+<a href="https://docs.mistral.ai/models/mistral-5-flash">Техническая документация Mistral 5 Flash</a></p></article></main><footer class="footer">Holy Grail in silico · <a href="https://grail.rusff.me/">Оригинальный форум</a></footer></body></html>

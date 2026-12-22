@@ -1,0 +1,54 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Биоинформатика: графы, библиотеки. | Holy Grail in silico</title><meta name="description" content="Биотех, биоинформатика, биоинженерия: Биоинформатика: графы, библиотеки.. Архив публикаций Holy Grail in silico."><link rel="stylesheet" href="../style.css"></head><body><header><a href="../"><p class="wordmark">HOLY GRAIL</p><p class="subtitle">in silico</p></a></header><main class="wrap article"><a class="back" href="../">← К архиву</a><p class="eyebrow">Биотех, биоинформатика, биоинженерия</p><h1>Биоинформатика: графы, библиотеки.</h1><p class="small">5 сообщений · <a href="https://grail.rusff.me/viewtopic.php?id=12">Исходная тема на форуме</a></p><article id="post-1" class="card forum-post"><div class="post-meta"><a href="#post-1">#1</a> · <b>Ollie</b> · <time datetime="2026-09-14T17:14:45">2026-09-14 17:14:45</time></div><p><a href="https://upforme.ru/uploads/001c/c9/06/2/42176.png" class="image-link"><img src="https://upforme.ru/uploads/001c/c9/06/2/42176.png" alt="Иллюстрация к исходной публикации" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></p>
+<p>Здесь буду выкладывать полезные платформы, которые хорошо себя зарекомендовали. Подборка основана на моём опыте, не претендует на полноту или статус окончательной рекомендации — в этой среде платформы и инструменты меняются со скоростью света, поэтому перед использованием советую обязательно проверить их текущее состояние, а также документацию и актуальность данных.</p>
+<p>В них можно найти уже интегрированные биомедицинские, экологические и геномные данные. Самое главное — в большинстве не нужно самому сводить десятки источников: графы УЖЕ построены, и можно делать link prediction, GNN, и иные методы, в том числе использовать их для обучения моделей на биомедицинских данных.<br>
+Данные, конечно, не всегда актуальны. Надо понимать, что происхождение каждого ребра важно; некоторые связи корреляционные, а не причинно-следственные. Зато диапазон применения очень широкий, вплоть до космической медицины (например, SPOKE нынче связан с NASA OSDR/GeneLab). Обновления и актуальность тоже буду периодически фиксировать.</p></article>
+<article id="post-2" class="card forum-post"><div class="post-meta"><a href="#post-2">#2</a> · <b>Ollie</b> · <time datetime="2026-09-14T19:08:30">2026-09-14 19:08:30</time></div><p>Названия кликабельны.<br>
+ГРАФЫ:</p>
+<p><a href="https://github.com/MannLabs/CKG?utm_source=">CKG</a> (Протеомика + клиника) — 16М узлов, 220М связей, Neo4j, ML внутри.</p>
+<hr>
+<p><a href="https://spoke.ucsf.edu/">SPOKE</a> (биомед + экология + соц. факторы) — онлайн, обновляемый граф. Фаворит!</p>
+<hr>
+<p><a href="https://spoke.ucsf.edu/prototype-open-knowledge-network-proto-okn-spoke-space-health">SPOKE GeneLab</a> — интеграция с NASA GeneLab/OSDR для космической биологии.</p>
+<hr>
+<p><a href="https://github.com/hetio/hetionet?utm_source=">Hetionet</a> (гены + болезни + препараты) — отличная ML-база, классический статистический граф.</p>
+<hr>
+<p>PrimeKG заменён теперь <a href="https://optimuskg.ai/">Optimus KG</a> — ещё один фаворит, вышел прямо в 26 году, новый граф Zitnik Lab и Мед школы Гарварда.</p>
+<hr>
+<p><a href="https://github.com/OpenBioLink/OpenBioLink?utm_source=">OpenBioLink</a> — бэнчмарки для link prediction, основной опубликованный датасет там пока от 20 года.</p>
+<hr>
+<p><a href="https://github.com/gnn4dr/DRKG?utm_source=">DRKG</a> от Амазона — поиск новых связей лекарств, генов и заболеваний + ковид. Старенький KG, но охват нормальный.</p>
+<hr>
+<p><a href="https://platform.opentargets.org/">Open Targets Platform</a> — генетика, варианты, клиническая информация, данные по препаратам. Активно поддерживается.</p>
+<hr>
+<p><a href="https://biocypher.org/">BioCypher</a>  — фреймворк для сборки собственных биомедицинских KG (CKG уже переносили/интегрировали через BioCypher).</p></article>
+<article id="post-3" class="card forum-post"><div class="post-meta"><a href="#post-3">#3</a> · <b>Ollie</b> · <time datetime="2026-09-14T19:09:23">2026-09-14 19:09:23</time></div><p>Названия кликабельны.<br>
+СЫРЬЁ:<br>
+<a href="https://thebiogrid.org/">BioGrid</a> (белок) — экспериментально верифицированные PPI, генетические взаимодействия.</p>
+<hr>
+<p><a href="https://m.string-db.org/">STRING</a> (PPI +связи) — ОГРОМНАЯ сеть функциональных ассоциаций белков + отдельный физический PPI; связи с оценкой/уверенностью.</p>
+<hr>
+<p><a href="https://www.ebi.ac.uk/intact">InAct</a> — тоже PPI, молекулярные взаимодействия с привязкой к экспериментам.</p>
+<hr>
+<p><a href="https://www.kegg.jp/kegg/pathway.html">KEGG</a> (метаболизм) — хорошие карты метаболизма и других биологических путей.</p>
+<hr>
+<p><a href="https://reactome.org/">Reactome</a> — детально про реакции, участников и пути.</p>
+<hr>
+<p><a href="https://www.pathwaycommons.org/">Pathway Commons</a> — пути и визуализация. Агрегатор путей и взаимодействий из разных источников + поиск/просмотр сетей.</p></article>
+<article id="post-4" class="card forum-post"><div class="post-meta"><a href="#post-4">#4</a> · <b>Ollie</b> · <time datetime="2026-09-14T19:21:24">2026-09-14 19:21:24</time></div><p>Названия кликабельны.<br>
+ВИЗУАЛИЗАЦИЯ, ОБМЕН СЕТЯМИ:<br>
+<a href="https://cytoscape.org/">Cytoscape</a> — плагины (stringApp, ReactomeFI), система приложений большая (stringApp, Reactome FI и др.).</p>
+<hr>
+<p><a href="https://gephi.org/desktop/">Gephi</a> — красивишно, быстро и удобно для общих графов, но не биоспецифичен вообще.</p>
+<hr>
+<p><a href="https://omicsnet.ca/">OmicsNet</a> — тул для сборки и визуального анализа омиксных сетей, и не надо ничего ставить.</p>
+<hr>
+<p><a href="https://www.ndexbio.org/">NDEx</a> — шаришь графы как Dropbox. Обмен, хранение и публикация сетей.</p></article>
+<article id="post-5" class="card forum-post"><div class="post-meta"><a href="#post-5">#5</a> · <b>Ollie</b> · <time datetime="2026-09-14T19:26:24">2026-09-14 19:26:24</time></div><p>Названия кликабельны.<br>
+В КОДЕ:<br>
+<a href="https://networkx.org/en/">NetworkX</a> (пайтон) — библиотека для создания, обработки и анализа графов в коде.</p>
+<hr>
+<p><a href="https://pyvis.readthedocs.io/en/latest/">PyVis</a> и <a href="https://plotly.com/python/network-graphs/">Plotly</a> — интерактивная визуалка прямо из Jupyter.</p>
+<hr>
+<p><a href="https://neo4j.com/docs/browser/">Neo4j Browser</a> — если юзаете с графовыми БД (CKG на нём и стоит). Запросы через Cypher + просмотр результата как графа.</p>
+<hr>
+<p><a href="https://d3js.org/">D3.js</a> — кастомная веб-визуализация, если вам нужен полный контроль.</p></article></main><footer class="footer">Holy Grail in silico · <a href="https://grail.rusff.me/">Оригинальный форум</a></footer></body></html>
