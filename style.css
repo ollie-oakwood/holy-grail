@@ -82,7 +82,7 @@ img,video{max-width:100%;height:auto}
 .table-wrap table{border-collapse:collapse;min-width:100%;font-size:14px}
 .table-wrap td,.table-wrap th{border:1px solid #cfbdaa;padding:9px;vertical-align:top}
 .archive-note{padding:12px;border:1px solid var(--line);border-radius:8px}
-blockquote{margin:16px 0;padding:14px 18px;background:#e6d9cc;border-left:3px solid #93715b;border-radius:5px}
+blockquote{margin:16px 0;padding:14px 18px;background:transparent;border:1px dotted #b8a797;border-radius:12px}
 pre{overflow:auto;background:#e4d6c8;border-radius:6px;padding:12px}
 details:not(.hg-radio){margin:12px 0;border:1px solid #d2bda8;border-radius:7px;padding:10px 12px}
 details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
@@ -241,7 +241,7 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 .post-author-name{display:block;font:400 38px/1 "Jellyka Delicious Cake",var(--font);color:#614636;text-align:center;margin:14px 0 2px;max-width:100%;overflow-wrap:anywhere}
 .hg-post-layout .post-avatar{width:150px;height:150px;object-fit:cover;border-radius:16px;border:1px solid #614636;margin:12px auto 0}
 .post-body-content{min-width:0}
-.post-paper{padding:30px 28px;border:1px solid #d2bda8;border-radius:15px;background:transparent}
+.post-paper{padding:30px 28px;border:1px dotted #b8a797;border-radius:15px;background:transparent}
 .hg-post-layout .post-paper p{font:400 12px/1.5 var(--font);color:#4c423b;margin:0 0 12px;line-height:1.5;text-align:justify}
 .hg-post-layout .post-paper p:last-child{margin-bottom:0}
 .hg-post-layout .post-paper hr{margin:20px 0;border-color:#d2bda8;opacity:.65}
