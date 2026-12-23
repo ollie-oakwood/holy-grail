@@ -226,3 +226,42 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
  .hg-baymini-host{padding:10px 0 12px;border-radius:10px}
  .hg-game-help{padding:0 6px;font-size:12px}
 }
+
+/* Original author card and structured post layout. */
+@font-face{font-family:"Jellyka Delicious Cake";src:url("assets/Jellyka.woff") format("woff");font-weight:400;font-display:swap}
+.hg-post-layout{padding:0;margin:24px 0 34px;background:transparent;border:0;overflow:visible}
+.hg-post-layout .post-meta{display:flex;align-items:center;justify-content:center;gap:10px;background:none;color:#614636;margin:0 0 15px;padding:0;font:italic 13px/1.4 var(--font);border-radius:0}
+.hg-post-layout .post-meta:before,.hg-post-layout .post-meta:after{content:"";height:1px;flex:1;background:#d2bda8;opacity:.65}
+.hg-post-layout .post-meta a{color:#614636;text-decoration:none;white-space:nowrap}
+.hg-post-layout .post-meta time{font:inherit;color:inherit}
+.post-layout-grid{display:grid;grid-template-columns:225px minmax(0,1fr);gap:45px;align-items:start}
+.post-author-card{width:225px;min-height:305px;border-radius:18px;background:#614636;padding:15px 12px 12px;display:flex;justify-content:center}
+.post-author-inner{position:relative;width:200px;min-height:250px;border-radius:14px;background:#e9dcd2;margin:14px 0 0;padding:22px 18px 18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.post-author-inner:before{content:"";position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:40px;height:40px;background:url("assets/compass.png") center/contain no-repeat}
+.post-author-name{display:block;font:400 38px/1 "Jellyka Delicious Cake",var(--font);color:#614636;text-align:center;margin:14px 0 2px;max-width:100%;overflow-wrap:anywhere}
+.hg-post-layout .post-avatar{width:150px;height:150px;object-fit:cover;border-radius:16px;border:1px solid #614636;margin:12px auto 0}
+.post-body-content{min-width:0}
+.post-paper{padding:30px 28px;border:1px solid #d2bda8;border-radius:15px;background:transparent}
+.hg-post-layout .post-paper p{font:400 12px/1.5 var(--font);color:#4c423b;margin:0 0 12px;line-height:1.5;text-align:justify}
+.hg-post-layout .post-paper p:last-child{margin-bottom:0}
+.hg-post-layout .post-paper hr{margin:20px 0;border-color:#d2bda8;opacity:.65}
+.post-media-split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:center;margin:10px 0 24px}
+.post-media-split .post-split-text{padding:34px 28px}
+.post-media-split .post-split-text p{text-align:left}
+.post-split-image .image-link{display:block}
+.hg-post-layout .post-split-image img{width:100%;height:auto;margin:0;border-radius:10px}
+@media(max-width:960px) and (min-width:769px){.post-layout-grid{grid-template-columns:190px minmax(0,1fr);gap:24px}.post-author-card{width:190px}.post-paper{padding:24px 20px}.post-media-split .post-split-text{padding:22px 18px}}
+@media(max-width:768px){
+ .post-layout-grid{display:block}
+ .hg-post-layout{margin:18px 0 26px}
+ .post-author-card{width:min(270px,100%);min-height:96px;padding:10px;margin:0 auto 18px;align-items:center}
+ .post-author-inner{width:248px;min-height:68px;margin:0;padding:22px 12px 8px;border-radius:13px;justify-content:center}
+ .post-author-inner:before{top:-10px;width:30px;height:30px}
+ .post-author-name{font-size:29px;margin:0}
+ .hg-post-layout .post-avatar{display:none}
+ .post-paper,.post-media-split .post-split-text{padding:18px 15px}
+ .hg-post-layout .post-paper p{text-align:left;font-size:12px;line-height:1.55}
+ .post-media-split{display:block;margin:10px 0 18px}
+ .post-split-image{margin-top:12px}
+ .post-split-image img{max-width:min(100%,280px);margin:0 auto!important}
+}
