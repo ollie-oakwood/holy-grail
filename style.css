@@ -288,3 +288,15 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 /* Author's notes beneath the original quoted text. */
 .hg-post-footnotes{margin:18px 0 0;padding:12px 0 0;border-top:1px solid #d2bda8;color:var(--ink);font:400 10px/1.9 var(--font);overflow-wrap:anywhere}
 .hg-post-footnotes p{font:inherit;margin:0;text-align:justify;line-height:1.9}
+
+/* NθXverse visual diary — compositions preserved from the original BBCode. */
+.hg-aesthetics-split{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);margin:0 0 24px;gap:12px}
+.hg-post-layout .hg-post-lead{font:italic 12px/1.6 var(--font);margin:0 0 20px;text-align:justify}
+.hg-aesth-single{margin:0 0 24px}
+.hg-aesth-single .image-link{display:block}
+.hg-post-layout .hg-aesth-single img{display:block;width:100%;height:auto;margin:0 auto;border-radius:12px}
+.hg-post-layout .hg-aesth-caption{font-weight:700;text-align:center;margin:0 0 20px}
+.hg-aesth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:28px 14px;margin:0 0 24px}
+.hg-aesth-grid .image-link{display:block;min-width:0}
+.hg-post-layout .hg-aesth-grid img{display:block;width:100%;height:auto;margin:0;border-radius:10px}
+@media (min-width:340px) and (max-width:768px){.post-media-split.hg-aesthetics-split{display:grid;gap:8px;margin:0 0 18px}.hg-aesthetics-split .post-split-text{padding:12px 10px}.hg-aesthetics-split .post-split-image{margin:0}.hg-aesthetics-split .post-split-image img{max-width:100%}.hg-aesth-grid{gap:20px 10px}}
