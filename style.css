@@ -30,7 +30,7 @@ img,video{max-width:100%;height:auto}
 .hg-nox-badge{position:absolute;top:45px;left:calc(50% + 50px);z-index:2;padding:7px 12px 8px;background:rgba(245,238,230,.35);border-radius:11px;box-shadow:0 1px 0 rgba(87,68,55,.32);color:#78675b;text-align:left;white-space:nowrap}
 .hg-nox-badge span{display:block;font-size:8px;letter-spacing:.4px}
 .hg-nox-badge strong{display:block;margin-top:3px;font:700 11px/1.1 var(--font)}
-.hg-header-video{position:absolute;top:23px;left:calc(50% + 195px);width:158px;height:210px;overflow:hidden;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(to right,transparent,#000 21%,#000 79%,transparent),linear-gradient(to bottom,transparent,#000 21%,#000 79%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 21%,#000 79%,transparent),linear-gradient(to bottom,transparent,#000 21%,#000 79%,transparent);mask-composite:intersect}
+.hg-header-video{position:absolute;top:23px;left:calc(50% + 198px);width:158px;height:210px;overflow:hidden;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(to right,transparent,#000 21%,#000 79%,transparent),linear-gradient(to bottom,transparent,#000 21%,#000 79%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 21%,#000 79%,transparent),linear-gradient(to bottom,transparent,#000 21%,#000 79%,transparent);mask-composite:intersect}
 .hg-header-video video{width:100%;height:100%;object-fit:cover;clip-path:inset(5px 0 0 0);filter:saturate(.99) contrast(.99) brightness(1.01)}
 .hg-mobile-hero{display:none}
 .hg-tools{position:absolute;left:calc(50% - 323px);top:48px;display:flex;gap:9px;align-items:center;z-index:5}
@@ -43,7 +43,7 @@ img,video{max-width:100%;height:auto}
 .hg-player span{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
 .hg-player audio{display:block;width:260px;max-width:100%;height:36px}
 .hg-divider{display:none}
-.wrap{max-width:1000px;width:calc(100% - 32px);padding:26px 28px 30px;margin:8px auto 28px;background:var(--forum);border:1px solid var(--line);border-radius:15px;box-shadow:-5px 0 0 rgba(198,185,173,.6),5px 0 0 rgba(198,185,173,.6)}
+.wrap{max-width:1000px;width:calc(100% - 32px);padding:26px 28px 30px;margin:0 auto 28px;background:var(--forum);border:1px solid var(--line);border-radius:15px;box-shadow:-5px 0 0 rgba(198,185,173,.6),5px 0 0 rgba(198,185,173,.6)}
 .card{background:var(--card);border:1px solid #dfd1c0;border-radius:10px;padding:22px}
 .eyebrow,time,.small{font-size:13px;color:var(--muted)}
 .eyebrow{letter-spacing:.09em;text-transform:uppercase}
