@@ -355,3 +355,6 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 .hg-post-layout .hg-research-byline{font:italic 12px/1.5 var(--font);color:var(--ink);text-align:left;margin:16px 0}
 .hg-post-layout .hg-research-byline.hg-research-byline-center{text-align:center}
 .hg-post-layout .hg-research-ethical{color:#831d13}
+
+/* Consistent rounded corners for illustrations in post content only. */
+.hg-post-layout .post-body-content img{border-radius:12px}
