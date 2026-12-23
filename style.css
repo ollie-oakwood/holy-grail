@@ -329,3 +329,12 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 .hg-book-media img{width:100%;height:auto;margin:0 0 12px;border-radius:10px}
 .hg-post-layout .hg-book-links{text-align:left}
 @media(max-width:339px){.hg-book-split{display:block}.hg-book-media{margin-top:12px}}
+
+/* Native, keyboard-accessible restoration of the forum spoiler. */
+.hg-post-layout details.hg-spoiler{margin:22px 0;padding:13px;border:1px dotted #b8a797;border-radius:12px;background:transparent}
+.hg-post-layout details.hg-spoiler>summary{display:flex;align-items:center;gap:8px;list-style:none;padding:6px 8px;cursor:pointer;font:400 11px/1.5 var(--font);color:var(--ink);border-radius:16px;background:rgba(255,255,255,.12)}
+.hg-spoiler summary::-webkit-details-marker{display:none}
+.hg-spoiler-eye{width:17px;height:17px;flex-shrink:0}
+.hg-spoiler-eye-slash{display:none}
+.hg-spoiler[open] .hg-spoiler-eye-slash{display:block}
+.hg-spoiler-body{margin:6px 5px 0;padding:15px;border:1px solid #d5c9bc;border-radius:12px;background:rgba(255,255,255,.08)}
