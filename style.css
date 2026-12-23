@@ -203,3 +203,26 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
  .forum-topic-name a{font-size:12px}
  .forum-topic-name .small{font-size:10px}
 }
+
+/* The two independently maintained projects remain on their own GitHub Pages. */
+.hg-project-links{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;align-items:baseline;font-weight:700}
+.hg-project-links a{color:#982a08;font-weight:700;text-decoration:none}
+.hg-project-links a:hover{text-decoration:underline}
+.hg-topnav .hg-mobile-project{display:none}
+.hg-embed-wrap{padding:14px 12px 20px}
+.hg-embed-breadcrumb{margin:0 5px 14px}
+.hg-open-app{margin-left:auto;font-weight:400;font-size:10px}
+.hg-embed-host{min-width:0;width:100%;overflow:visible}
+.hg-trainer-host{background:#eee5db;border-radius:10px;overflow:hidden}
+.hg-baymini-host{box-sizing:border-box;max-width:700px;margin:0 auto;padding:18px clamp(8px,calc((100% - 500px)/2),100px) 18px;background:#ede6da;border-radius:20px;overflow:hidden}
+.hg-game-help{font:14px/1.45 Georgia,serif;color:#6d5142;text-align:center;margin:0 auto 10px;max-width:500px}
+.hg-project-frame{border:0;display:block;width:100%;max-width:100%;height:1950px;background:#eee5db}
+.hg-baymini-host .hg-project-frame{max-width:500px;margin:0 auto;height:780px;background:#ede6da}
+@media(max-width:768px){
+ .hg-topnav .hg-mobile-project{display:inline-block}
+ .hg-topnav{gap:8px 14px}
+ .hg-embed-wrap{padding:9px 5px 12px}
+ .hg-embed-breadcrumb{margin:0 5px 10px}
+ .hg-baymini-host{padding:10px 0 12px;border-radius:10px}
+ .hg-game-help{padding:0 6px;font-size:12px}
+}
