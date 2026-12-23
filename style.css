@@ -338,3 +338,10 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 .hg-spoiler-eye-slash{display:none}
 .hg-spoiler[open] .hg-spoiler-eye-slash{display:block}
 .hg-spoiler-body{margin:6px 5px 0;padding:15px;border:1px solid #d5c9bc;border-radius:12px;background:rgba(255,255,255,.08)}
+
+/* Terms: the original borderless two-column layout, preserving reading order. */
+.hg-definition-table{width:100%;border:0;border-collapse:separate;border-spacing:0 12px;font:400 12px/1.5 var(--font);table-layout:fixed}
+.hg-definition-table th,.hg-definition-table td{border:0;padding:0 8px;vertical-align:middle;overflow-wrap:anywhere;text-align:left}
+.hg-definition-table th{width:40%;font-weight:400}
+.hg-definition-table th em{font-weight:400}
+@media (max-width:768px){.hg-definition-table th,.hg-definition-table td{padding:0 5px}}
