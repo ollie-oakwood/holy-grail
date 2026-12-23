@@ -21,7 +21,7 @@ img,video{max-width:100%;height:auto}
 .hg-hero{position:relative;height:250px;margin-top:-17px}
 .hg-desktop-logo{position:absolute;top:0;left:calc(50% - 445px);width:250px;height:250px;display:block;z-index:2}
 .hg-desktop-logo img{width:250px;height:250px;display:block;object-fit:contain}
-.hg-header-right{position:absolute;top:0;left:calc(50% - 35px);width:485px;height:250px;object-fit:contain;display:block}
+.hg-header-right{position:absolute;top:0;left:calc(50% - 35px);width:485px;height:250px;object-fit:contain;display:block;clip-path:inset(0 0 8px 0)}
 .hg-header-info{position:absolute;top:40px;left:calc(50% - 190px);width:220px;height:180px;padding:18px 12px 12px 42px;background:rgba(245,238,230,.35);border-radius:11px;box-shadow:0 1px 0 rgba(87,68,55,.32);color:#8a7768;font:400 10px/1.25 var(--font);z-index:2;text-align:left}
 .hg-info-group{position:relative;margin:0 0 17px}
 .hg-info-group:last-child{margin-bottom:0}
