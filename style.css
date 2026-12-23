@@ -284,3 +284,7 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 .hg-post-layout .hg-welcome-photo img{width:100%;height:auto;margin:0;border-radius:12px}
 @media(max-width:960px) and (min-width:769px){.hg-post-layout .hg-welcome-paper{padding:27px 22px}.hg-welcome-split{gap:12px}}
 @media(max-width:768px){.hg-post-layout .hg-welcome-paper{padding:18px 15px}.hg-post-layout .hg-welcome-paper .hg-welcome-title{font-size:14px}.hg-welcome-split{display:block;margin:18px 0}.hg-welcome-photo{margin-top:15px}.hg-post-layout .hg-welcome-photo img{max-width:min(100%,280px);margin:0 auto}}
+
+/* Author's notes beneath the original quoted text. */
+.hg-post-footnotes{margin:18px 0 0;padding:12px 0 0;border-top:1px solid #d2bda8;color:var(--ink);font:400 10px/1.9 var(--font);overflow-wrap:anywhere}
+.hg-post-footnotes p{font:inherit;margin:0;text-align:justify;line-height:1.9}
