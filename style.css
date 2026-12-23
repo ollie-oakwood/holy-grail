@@ -305,3 +305,17 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 .hg-post-layout .hg-aesth-standalone-title{font:700 12px/1.5 var(--font);text-align:center;margin:24px 0 28px}
 .hg-aesthetics-split.hg-aesth-equal-split{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:340px) and (max-width:768px){.post-media-split.hg-aesthetics-split.hg-aesth-equal-split{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Shared editorial typography for the frontier news forum. */
+.hg-post-layout .hg-news-lead{font:400 12px/1.5 var(--font);margin:0 0 24px;text-align:justify;color:var(--ink)}
+.hg-post-layout .hg-news-disclaimer{font:700 11px/1.55 var(--font);margin:0 0 24px;text-align:justify;color:var(--ink)}
+.hg-post-layout .hg-news-title{font:700 16px/1.25 var(--font);text-align:center;color:var(--ink);margin:0 0 18px}
+.hg-post-layout .hg-news-subtitle{font:700 12px/1.5 var(--font);text-align:center;color:var(--ink);margin:22px 0 13px}
+.hg-post-layout .hg-news-date{font:400 10px/1.5 var(--font);text-align:center;color:#7b5c4a;margin:-8px 0 16px}
+.hg-post-layout .hg-news-assistant p{text-align:left}
+.hg-post-layout .hg-news-assistant p.hg-news-date{text-align:center}
+.hg-news-sources{margin-top:20px}
+.hg-post-layout .hg-news-sources p{text-align:left;overflow-wrap:anywhere;line-height:1.55}
+.hg-news-sources a{text-decoration:none}
+.hg-news-sources a:hover{text-decoration:underline}
+@media(max-width:768px){.hg-post-layout .hg-news-lead,.hg-post-layout .hg-news-disclaimer{text-align:left}.hg-post-layout .hg-news-title{font-size:15px}.hg-post-layout .hg-news-date{text-align:center}}
