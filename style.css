@@ -319,3 +319,13 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 .hg-news-sources a{text-decoration:none}
 .hg-news-sources a:hover{text-decoration:underline}
 @media(max-width:768px){.hg-post-layout .hg-news-lead,.hg-post-layout .hg-news-disclaimer{text-align:left}.hg-post-layout .hg-news-title{font-size:15px}.hg-post-layout .hg-news-date{text-align:center}}
+
+/* Long-form archive articles retain original heading and book compositions. */
+.hg-post-layout .hg-longread-title{font:700 14px/1.35 var(--font);text-align:center;color:var(--ink);margin:18px 0 4px}
+.hg-post-layout .hg-longread-subtitle{font:italic 12px/1.5 var(--font);text-align:center;margin:0 0 16px}
+.hg-post-layout .hg-longread-section{font:700 12px/1.5 var(--font);color:var(--ink);margin:14px 0 12px;text-align:left}
+.hg-book-split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:12px;margin:18px 0 24px}
+.hg-book-media .image-link{display:block}
+.hg-book-media img{width:100%;height:auto;margin:0 0 12px;border-radius:10px}
+.hg-post-layout .hg-book-links{text-align:left}
+@media(max-width:339px){.hg-book-split{display:block}.hg-book-media{margin-top:12px}}
