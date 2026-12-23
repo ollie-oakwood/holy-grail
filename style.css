@@ -265,3 +265,12 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
  .post-split-image{margin-top:12px}
  .post-split-image img{max-width:min(100%,280px);margin:0 auto!important}
 }
+
+/* Consistent compact typography for archived posts, including lists and tables. */
+.hg-post-layout .post-body-content{font:400 12px/1.5 var(--font);color:#4c423b;overflow-wrap:anywhere}
+.hg-post-layout .post-paper li,.hg-post-layout .post-paper summary,.hg-post-layout .post-paper .table-wrap table{font-size:12px;line-height:1.5}
+.hg-post-layout .post-paper pre{max-width:100%;white-space:pre;overflow-x:auto}
+.hg-post-layout .post-paper img{max-width:100%;height:auto}
+.hg-post-layout .post-author-no-avatar{min-height:130px}
+.hg-post-layout .post-author-no-avatar .post-author-inner{min-height:76px;padding-bottom:18px}
+@media(max-width:768px){.hg-post-layout .post-author-no-avatar{min-height:96px}.hg-post-layout .post-author-no-avatar .post-author-inner{min-height:68px;padding-bottom:8px}}
