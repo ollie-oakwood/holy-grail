@@ -274,3 +274,13 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 .hg-post-layout .post-author-no-avatar{min-height:130px}
 .hg-post-layout .post-author-no-avatar .post-author-inner{min-height:76px;padding-bottom:18px}
 @media(max-width:768px){.hg-post-layout .post-author-no-avatar{min-height:96px}.hg-post-layout .post-author-no-avatar .post-author-inner{min-height:68px;padding-bottom:8px}}
+
+/* Welcome message: reconstituted two-column BBCode composition. */
+.hg-post-layout .hg-welcome-paper{border-style:dotted;padding:37px 35px}
+.hg-post-layout .hg-welcome-paper .hg-welcome-title{font-size:15px;font-weight:700;font-style:italic;color:#8a2117;text-align:center;margin:0 0 15px}
+.hg-welcome-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:18px;margin:26px 0 20px}
+.hg-post-layout .hg-welcome-split p{margin:0;text-align:left}
+.hg-welcome-photo .image-link{display:block}
+.hg-post-layout .hg-welcome-photo img{width:100%;height:auto;margin:0;border-radius:12px}
+@media(max-width:960px) and (min-width:769px){.hg-post-layout .hg-welcome-paper{padding:27px 22px}.hg-welcome-split{gap:12px}}
+@media(max-width:768px){.hg-post-layout .hg-welcome-paper{padding:18px 15px}.hg-post-layout .hg-welcome-paper .hg-welcome-title{font-size:14px}.hg-welcome-split{display:block;margin:18px 0}.hg-welcome-photo{margin-top:15px}.hg-post-layout .hg-welcome-photo img{max-width:min(100%,280px);margin:0 auto}}
