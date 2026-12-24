@@ -66,3 +66,103 @@
     panel.append(controls); audio.removeAttribute("controls"); panel.classList.add("hg-player-enhanced");
   });
 })();
+
+;(() => {
+  // A gallery belongs to exactly one article, regardless of the topic page.
+  if (typeof HTMLDialogElement === "undefined" || typeof HTMLDialogElement.prototype.showModal !== "function") return;
+  const posts = [...document.querySelectorAll("article.forum-post")];
+  const groups = posts.map(post => [...post.querySelectorAll(".post-body-content img")]);
+  if (!groups.some(group => group.length)) return;
+  const dialog = document.createElement("dialog");
+  dialog.className = "hg-lightbox";
+  dialog.setAttribute("aria-label", "Просмотр изображений");
+  dialog.innerHTML = '<button type="button" class="hg-lightbox-close" aria-label="Закрыть" title="Закрыть (Esc)">×</button><div class="hg-lightbox-stage"><img class="hg-lightbox-image" alt="" draggable="false"></div><button type="button" class="hg-lightbox-prev" aria-label="Предыдущее изображение" title="Предыдущее изображение">‹</button><button type="button" class="hg-lightbox-next" aria-label="Следующее изображение" title="Следующее изображение">›</button><div class="hg-lightbox-count" aria-live="polite"></div>';
+  document.body.append(dialog);
+  const close = dialog.querySelector(".hg-lightbox-close");
+  const stage = dialog.querySelector(".hg-lightbox-stage");
+  const image = dialog.querySelector(".hg-lightbox-image");
+  const previous = dialog.querySelector(".hg-lightbox-prev");
+  const next = dialog.querySelector(".hg-lightbox-next");
+  const count = dialog.querySelector(".hg-lightbox-count");
+  let active = [], index = 0, trigger = null, touch = null;
+  const render = () => {
+    const source = active[index];
+    if (!source) return;
+    image.alt = source.alt || "Изображение";
+    image.src = source.currentSrc || source.src;
+    count.textContent = (index + 1) + " / " + active.length;
+    previous.hidden = next.hidden = active.length < 2;
+    previous.disabled = index === 0;
+    next.disabled = index === active.length - 1;
+  };
+  const move = delta => {
+    const target = index + delta;
+    if (target < 0 || target >= active.length) return;
+    index = target;
+    render();
+  };
+  const open = (source, group, element) => {
+    if (dialog.open) return;
+    // Keep collapsed spoiler content out of the viewer until the reader opens it.
+    active = group.filter(item => item === source || item.getClientRects().length > 0);
+    index = active.indexOf(source);
+    if (index < 0) return;
+    trigger = element;
+    render();
+    dialog.showModal();
+    document.body.classList.add("hg-lightbox-open");
+    close.focus({preventScroll:true});
+  };
+  for (const group of groups) {
+    for (const source of group) {
+      const link = source.closest("a.image-link");
+      const element = link || source;
+      // Preserve source URLs in the document (and the no-script fallback),
+      // but normal interaction opens the viewer instead of a separate tab.
+      if (link) {
+        link.removeAttribute("href");
+        link.removeAttribute("target");
+        link.removeAttribute("download");
+      }
+      element.classList.add("hg-lightbox-trigger");
+      element.setAttribute("role", "button");
+      element.setAttribute("tabindex", "0");
+      element.setAttribute("aria-label", "Увеличить: " + (source.alt || "изображение"));
+      source.draggable = false;
+      element.addEventListener("click", event => { event.preventDefault(); open(source, group, element); });
+      element.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(source, group, element); }
+      });
+    }
+  }
+  close.addEventListener("click", () => dialog.close());
+  previous.addEventListener("click", () => move(-1));
+  next.addEventListener("click", () => move(1));
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog || event.target === stage) dialog.close();
+  });
+  dialog.addEventListener("keydown", event => {
+    if (event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
+    else if (event.key === "ArrowRight") { event.preventDefault(); move(1); }
+  });
+  stage.addEventListener("touchstart", event => {
+    touch = event.touches.length === 1 ? {x:event.touches[0].clientX,y:event.touches[0].clientY} : null;
+  }, {passive:true});
+  stage.addEventListener("touchmove", event => { if (event.touches.length !== 1) touch = null; }, {passive:true});
+  stage.addEventListener("touchend", event => {
+    if (!touch || event.changedTouches.length !== 1) { touch = null; return; }
+    const dx = event.changedTouches[0].clientX - touch.x;
+    const dy = event.changedTouches[0].clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) move(dx < 0 ? 1 : -1);
+  }, {passive:true});
+  stage.addEventListener("touchcancel", () => { touch = null; }, {passive:true});
+  dialog.addEventListener("close", () => {
+    document.body.classList.remove("hg-lightbox-open");
+    image.removeAttribute("src");
+    active = [];
+    touch = null;
+    if (trigger && trigger.isConnected) trigger.focus({preventScroll:true});
+    trigger = null;
+  });
+})();
