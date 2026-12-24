@@ -597,3 +597,8 @@ body.hg-lightbox-open{overflow:hidden}
  .hg-post-layout .post-avatar{flex-basis:30px;width:30px;height:30px}
  .hg-post-layout .post-meta{font-size:10px}
 }
+
+/* The post card is the outer frame; keep distinct authored navigational blocks, quotes and spoilers. */
+.hg-post-layout .post-paper:not(.hg-nav-frame){border:0;border-radius:0;padding:8px 14px}
+@media(min-width:769px){.hg-post-layout .post-media-split .post-split-text:not(.hg-nav-frame){padding:8px 14px}}
+@media(max-width:768px){.hg-post-layout .post-paper:not(.hg-nav-frame){padding:7px 5px}}
