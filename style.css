@@ -514,8 +514,8 @@ body.hg-lightbox-open{overflow:hidden}
  .archive-grid>.archive-group.card>h2{gap:10px}
  .archive-grid .hg-unread-badge:not([hidden]){display:inline-flex;align-items:center;flex:none;margin-inline-start:auto;padding:3px 7px;background:#831d13;color:#f8eee5;border-radius:6px;font:600 9px/1.3 var(--font);letter-spacing:0;text-transform:none;white-space:nowrap}
  .archive-grid .hg-section-new-dot:not([hidden]){display:inline-block;width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#a62b21}
- .archive-grid .hg-section-topics li a.hg-topic-unread{display:flex;align-items:center;justify-content:space-between;gap:8px}
- .archive-grid .hg-section-topics li a.hg-topic-unread::after{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#a62b21}
+
+
 }
 
 /* Match the native menu link style for the read-all action. */
@@ -547,10 +547,27 @@ body.hg-lightbox-open{overflow:hidden}
  .archive-grid .hg-section-topics li.hg-section-empty{padding:8px}
  .archive-grid .hg-unread-badge:not([hidden]){display:inline-flex;align-items:center;flex:none;margin-inline-start:auto;padding:3px 6px;background:#831d13;color:#f8eee5;border-radius:6px;font:600 9px/1.3 var(--font);letter-spacing:0;text-transform:none;white-space:nowrap}
  .archive-grid .hg-section-new-dot:not([hidden]){display:inline-block;width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#a62b21}
- .archive-grid .hg-section-topics li a.hg-topic-unread{justify-content:space-between;gap:8px}
- .archive-grid .hg-section-topics li a.hg-topic-unread::after{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#a62b21}
+
+
 }
 @media(max-width:360px){
  .archive-grid>.archive-group.card>h2{flex-wrap:wrap}
 }
 @media(max-width:768px) and (prefers-reduced-motion:reduce){.archive-grid .hg-section-topics li a{transition:none}}
+
+/* Unread dot is an independent link; the title still opens the topic normally. */
+.archive-grid .hg-section-topics li.hg-topic-unread-row{display:flex;align-items:stretch;gap:0;min-width:0}
+.archive-grid .hg-section-topics li.hg-topic-unread-row > a:not(.hg-unread-jump){flex:1 1 0;min-width:0;width:auto;border-radius:6px 0 0 6px}
+.archive-grid .hg-section-topics li > a.hg-unread-jump{display:flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;min-width:0;padding:0;border-radius:0 6px 6px 0;text-decoration:none}
+.archive-grid .hg-section-topics li > a.hg-unread-jump::after{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#a62b21;transition:transform .16s ease}
+.archive-grid .hg-section-topics li > a.hg-unread-jump:hover::after,.archive-grid .hg-section-topics li > a.hg-unread-jump:focus-visible::after{transform:scale(1.35)}
+@media(max-width:768px){.archive-grid .hg-section-topics li > a.hg-unread-jump{flex-basis:40px;width:40px}}
+@media(prefers-reduced-motion:reduce){.archive-grid .hg-section-topics li > a.hg-unread-jump::after{transition:none!important}}
+
+/* Per-post share: native share sheet where supported, copy the exact link otherwise. */
+.hg-post-share{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 6px;border:0;border-radius:5px;background:transparent;color:#78675b;font:500 10px/1.3 var(--font);white-space:nowrap;cursor:pointer;flex:none}
+.hg-post-share svg{display:block;width:13px;height:13px;flex:none}
+.hg-post-share:hover,.hg-post-share:focus-visible{color:#831d13;background:rgba(184,167,151,.14)}
+.hg-post-share:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.hg-post-share-footer{display:flex;justify-content:flex-end;margin-top:8px}
+@media(max-width:768px){.hg-post-layout .post-meta{gap:5px}.hg-post-share{min-height:32px;padding:4px 5px;font-size:10px}.hg-post-share-footer{margin-top:5px}}

@@ -37,7 +37,8 @@
       if (Number.isFinite(item.epoch) && (!latest || item.epoch >= latest.epoch)) latest = item;
     }
     if (!latest) throw Error('Нет абсолютной даты публикации');
-    return {title,count:articles.length,latest,maxPostId:Math.max(...[...ids].map(id=>Number(id.slice(5))))};
+    const postIds=[...ids].map(id=>Number(id.slice(5))).sort((a,b)=>a-b);
+    return {title,count:articles.length,latest,maxPostId:postIds[postIds.length-1],postIds};
   }
   const READ_PREFIX="hg.topic.read-id.";
   const LEGACY_READ_PREFIX="hg.topic.read.";
@@ -55,17 +56,23 @@
     const age=now-meta.latest.epoch;
     return Number.isFinite(age)&&age>=0&&age<FRESH_WINDOW;
   }
-  function unread(meta) {
-    const id=topicId(meta.url);
-    if(!id)return false;
-    const readId=readNumber(READ_PREFIX+id);
-    if(readId!==null)return meta.maxPostId>readId;
-    const fresh=initialUnread(meta,readNumber(LEGACY_READ_PREFIX+id));
-    // First encounter: the older archive is the baseline; genuinely recent entries
-    // and updates remain marked until the reader opens the topic.
-    writeReadId(id,fresh?Math.max(0,meta.maxPostId-1):meta.maxPostId);
-    return fresh;
+  function firstUnreadId(meta,readId) {
+    return meta.postIds.find(n=>n>readId)??null;
   }
+  function firstUnreadPost(meta) {
+    const id=topicId(meta.url);
+    if(!id)return null;
+    let readId=readNumber(READ_PREFIX+id);
+    if(readId===null){
+      const seenCount=readNumber(LEGACY_READ_PREFIX+id);
+      const fresh=initialUnread(meta,seenCount);
+      // Preserve the original initial baseline and migrate known legacy counts.
+      readId=fresh?(seenCount>0?meta.postIds[Math.min(seenCount,meta.postIds.length)-1]:Math.max(0,meta.maxPostId-1)):meta.maxPostId;
+      writeReadId(id,readId);
+    }
+    return firstUnreadId(meta,readId);
+  }
+  const unread=meta=>firstUnreadPost(meta)!==null;
 
   // Read every currently published topic from the same sitemap as search.
   // Never mark an entire future date range: each topic uses its own highest post ID.
@@ -132,7 +139,49 @@
     return [...main.matchAll(/<div\b[^>]*class=["'][^"']*\btopic-name-text\b[^"']*["'][^>]*>\s*<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m=>({href:m[1],title:textOnly(m[2])}));
   }
   const forumTopicLinks = html => forumTopicEntries(html).map(t=>t.href);
-  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,forumTopicEntries,initialUnread,messageLabel,topicLabel,displayDate,collectReadSnapshot,markReadSnapshot}; return; }
+
+  function postPermalink(pageUrl,id) {
+    const url=new URL(pageUrl);
+    url.search="";url.hash=id;
+    return url.href;
+  }
+  function setupShareButtons(posts) {
+    const title=document.querySelector(".wrap.article > h1")?.textContent.trim()||"Holy Grail in silico";
+    for(const post of posts){
+      if(!/^post-\d+$/.test(post.id)||post.querySelector(".hg-post-share"))continue;
+      const meta=post.querySelector(".post-meta"),body=post.querySelector(".post-layout-grid");
+      if(!meta||!body)continue;
+      const number=post.id.slice(5),url=postPermalink(location.href,post.id);
+      function button(position){
+        const el=document.createElement("button");
+        el.type="button";el.className="hg-post-share hg-post-share-"+position;
+        el.setAttribute("aria-label","Поделиться сообщением #"+number);
+        el.title="Поделиться ссылкой на сообщение #"+number;
+        el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 11v9h14v-9"/></svg><span aria-live="polite">Поделиться</span>';
+        const label=el.querySelector("span");
+        let timer;
+        const feedback=text=>{clearTimeout(timer);label.textContent=text;timer=setTimeout(()=>{label.textContent="Поделиться";},2200);};
+        el.addEventListener("click",async()=>{
+          if(typeof navigator.share==="function"){
+            try{await navigator.share({title:title+" · сообщение #"+number,url});feedback("Готово");return;}
+            catch(error){if(error?.name==="AbortError")return;}
+          }
+          try{
+            if(!navigator.clipboard?.writeText)throw Error("Буфер недоступен");
+            await navigator.clipboard.writeText(url);
+            feedback("Скопировано");
+          }catch{
+            window.prompt("Скопируйте ссылку на сообщение:",url);
+          }
+        });
+        return el;
+      }
+      meta.append(button("top"));
+      const footer=document.createElement("div");footer.className="hg-post-share-footer";
+      footer.append(button("bottom"));post.append(footer);
+    }
+  }
+  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,forumTopicEntries,initialUnread,messageLabel,topicLabel,displayDate,collectReadSnapshot,markReadSnapshot,firstUnreadId,firstUnreadPost,postPermalink}; return; }
   if (typeof document === "undefined") return;
   setupMarkAll();
   const topicHeader = document.querySelector(".wrap.article > h1 + p.small");
@@ -142,6 +191,7 @@
     const lastId=Math.max(0,...posts.map(p=>Number(/^post-(\d+)$/.exec(p.id)?.[1]||0)));
     if(lastId>0)writeReadId(topicId(location.href),lastId);
     topicHeader.textContent = total + " " + messageLabel(total);
+    setupShareButtons(posts);
     return; // A topic needs no extra network requests.
   }
   const rowList = document.querySelector(".forum-list-card .forum-topics");
@@ -168,8 +218,8 @@
     return response.text();
   });
   const TTL = 20000; // Short session cache avoids refetches while moving among sections.
-  function stored(key) { try { const x=JSON.parse(sessionStorage.getItem("hg.meta.v2."+key)||"null"); return x && Date.now()-x.at<TTL ? x.value:null; } catch { return null; } }
-  function save(key,value) { try {sessionStorage.setItem("hg.meta.v2."+key,JSON.stringify({at:Date.now(),value}));} catch {} }
+  function stored(key) { try { const x=JSON.parse(sessionStorage.getItem("hg.meta.v3."+key)||"null"); return x && Date.now()-x.at<TTL ? x.value:null; } catch { return null; } }
+  function save(key,value) { try {sessionStorage.setItem("hg.meta.v3."+key,JSON.stringify({at:Date.now(),value}));} catch {} }
   let requests = new Map(), refreshing = false, lastRefresh=0;
   const sectionMetadata=new Map(), rowMetadata=new Map();
   function topic(href,base) {
@@ -207,7 +257,7 @@
     const current=details.querySelector("ul");
     if (current) {
       // Preserve keyboard focus when a cached or refreshed list is unchanged.
-      const currentLinks=[...current.querySelectorAll("a")];
+      const currentLinks=[...current.querySelectorAll("li > a:not(.hg-unread-jump)")];
       if (entries.length && currentLinks.length===entries.length && currentLinks.every((a,i)=>a.href===entries[i].url&&a.textContent===entries[i].title)) return;
       current.replaceWith(list);
     } else details.append(list);
@@ -223,14 +273,27 @@
   }
   function renderSectionUnread(section,values) {
     const byURL=new Map(values.map(m=>[m.url,m]));
-    const links=[...section.querySelectorAll(".hg-section-topics li a")];
+    const links=[...section.querySelectorAll(".hg-section-topics li > a:not(.hg-unread-jump)")];
     for(const a of links){
       const m=byURL.get(absolute(a.href));
       if(!m)continue;
-      const isNew=unread(m);
+      const first=firstUnreadPost(m),isNew=first!==null;
       a.classList.toggle("hg-topic-unread",isNew);
-      if(isNew)a.setAttribute("aria-label",a.textContent.trim()+" — новые сообщения");
-      else a.removeAttribute("aria-label");
+      const row=a.parentElement;
+      row.classList.toggle("hg-topic-unread-row",isNew);
+      let jump=row.querySelector(".hg-unread-jump");
+      if(isNew){
+        a.setAttribute("aria-label",a.textContent.trim()+" — новые сообщения");
+        if(!jump){
+          jump=document.createElement("a");jump.className="hg-unread-jump";
+          row.append(jump);
+        }
+        jump.href=m.url+"#post-"+first;
+        jump.setAttribute("aria-label","Первое непрочитанное сообщение #"+first+" в теме «"+a.textContent.trim()+"»");
+        jump.title="К первому непрочитанному сообщению #"+first;
+      }else{
+        a.removeAttribute("aria-label");jump?.remove();
+      }
     }
     const hasUnread=links.some(a=>a.classList.contains("hg-topic-unread"));
     section.classList.toggle("hg-section-unread",hasUnread);
