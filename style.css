@@ -390,4 +390,4 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 
 /* The NθX badge leads to the project's visual diary. */
 a.hg-nox-badge{text-decoration:none;cursor:pointer}
-a.hg-nox-badge:hover{background:rgba(245,238,230,.55);color:#614636}
+a.hg-nox-badge:hover{color:var(--accent)}
