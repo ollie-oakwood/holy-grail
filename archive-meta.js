@@ -1,0 +1,154 @@
+
+/* Holy Grail: live, read-only archive metadata. Existing HTML is the source of truth. */
+(() => {
+  const plur = (n, forms) => n % 100 >= 11 && n % 100 <= 14 ? forms[2] : n % 10 === 1 ? forms[0] : n % 10 >= 2 && n % 10 <= 4 ? forms[1] : forms[2];
+  const messageLabel = n => plur(n, ["сообщение","сообщения","сообщений"]);
+  const topicLabel = n => plur(n, ["тема","темы","тем"]);
+  const textOnly = value => String(value || "").replace(/<[^>]*>/g,"").replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(m,k) => {
+    const named = {amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" "};
+    if (k[0] === "#") { const cp = k[1].toLowerCase() === "x" ? parseInt(k.slice(2),16) : parseInt(k.slice(1),10); return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m; }
+    return named[k.toLowerCase()] ?? m;
+  }).trim();
+  const epoch = date => Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(date) ? date + "T00:00:00+03:00" : /[zZ]|[+-]\d\d:\d\d$/.test(date) ? date : date + "+03:00");
+  const displayDate = date => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(date);
+    if (m) return m[3] + "." + m[2] + "." + m[1] + " · " + m[4] + ":" + m[5];
+    const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+    return day ? day[3]+"."+day[2]+"."+day[1] : date;
+  };
+  function summarize(html) {
+    // Read text only: never instantiate a second page or trigger asset/iframe/audio requests.
+    const raw = html.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/i);
+    const title = textOnly(raw?.[1]);
+    const articles = [...html.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/gi)].filter(m => /\bclass=["'][^"']*\bforum-post\b[^"']*["']/i.test(m[1]));
+    if (!title || !articles.length) throw Error("Нет данных темы");
+    let latest = null;
+    const ids = new Set();
+    for (const article of articles) {
+      const id = /\bid=["'](post-\d+)["']/i.exec(article[1])?.[1];
+      const header = article[2].split('<div class="post-body-content"')[0];
+      const date = /<time\b[^>]*\bdatetime=["']([^"']+)["']/i.exec(header)?.[1];
+      const author = textOnly(/<span\b[^>]*class=["'][^"']*\bpost-author-name\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/i.exec(header)?.[1]);
+      if (!id || ids.has(id) || !date || !author) throw Error("Проверьте id, автора и дату сообщения");
+      ids.add(id);
+      // Imported legacy entries can carry a relative date (e.g. «Вчера»).
+      // Count them, but never invent a calendar date for sorting.
+      const item = {id,date,author,epoch:epoch(date)};
+      if (Number.isFinite(item.epoch) && (!latest || item.epoch >= latest.epoch)) latest = item;
+    }
+    if (!latest) throw Error('Нет абсолютной даты публикации');
+    return {title,count:articles.length,latest};
+  }
+  // The key list comes from each forum's own list, so adding a topic there also updates the homepage.
+  function forumTopicLinks(html) {
+    const main = html.match(/<ul\b[^>]*class=["'][^"']*\bforum-topics\b[^"']*["'][^>]*>([\s\S]*?)<\/ul>/i)?.[1];
+    if (!main) throw Error("Нет списка тем");
+    return [...main.matchAll(/<div\b[^>]*class=["'][^"']*\btopic-name-text\b[^"']*["'][^>]*>\s*<a\b[^>]*href=["']([^"']+)["']/gi)].map(m=>m[1]);
+  }
+  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,messageLabel,topicLabel,displayDate}; return; }
+  if (typeof document === "undefined") return;
+  const topicHeader = document.querySelector(".wrap.article > h1 + p.small");
+  if (topicHeader) {
+    const total = document.querySelectorAll("article.forum-post").length;
+    topicHeader.textContent = total + " " + messageLabel(total);
+    return; // A topic needs no extra network requests.
+  }
+  const rowList = document.querySelector(".forum-list-card .forum-topics");
+  const sections = [...document.querySelectorAll(".forum-overview[data-forum]")];
+  if (!rowList && !sections.length) return;
+  const queue = [];
+  let running = 0;
+  function pump() {
+    while (running < 6 && queue.length) {
+      const job = queue.shift(); running++;
+      job.fn().then(job.resolve,job.reject).finally(() => {running--;pump();});
+    }
+  }
+  const limited = fn => new Promise((resolve,reject) => { queue.push({fn,resolve,reject});pump(); });
+  const absolute = (href,base=location.href) => {
+    const url = new URL(href,base);
+    if (url.origin !== location.origin) throw Error("Внешняя ссылка");
+    url.hash = "";url.search = "";
+    return url.href;
+  };
+  const fetchText = url => limited(async () => {
+    const response = await fetch(url,{cache:"no-cache",credentials:"same-origin"});
+    if (!response.ok) throw Error("HTTP " + response.status);
+    return response.text();
+  });
+  const TTL = 20000; // Short session cache avoids refetches while moving among sections.
+  function stored(key) { try { const x=JSON.parse(sessionStorage.getItem("hg.meta.v1."+key)||"null"); return x && Date.now()-x.at<TTL ? x.value:null; } catch { return null; } }
+  function save(key,value) { try {sessionStorage.setItem("hg.meta.v1."+key,JSON.stringify({at:Date.now(),value}));} catch {} }
+  let requests = new Map(), refreshing = false;
+  function topic(href,base) {
+    const url=absolute(href,base);
+    if (!/\/topics\/\d+\.html$/.test(new URL(url).pathname)) return Promise.reject(Error("Не адрес темы"));
+    if (!requests.has(url)) {
+      const cached=stored(url);
+      requests.set(url,cached ? Promise.resolve(cached) : fetchText(url).then(html => {const result={...summarize(html),url};save(url,result);return result;}));
+    }
+    return requests.get(url);
+  }
+  async function forumLinks(url) {
+    const key="forum:"+url, saved=stored(key);
+    if (saved) return saved;
+    const links=[...new Set(forumTopicLinks(await fetchText(url)).map(href=>absolute(href,url)))];
+    save(key,links);return links;
+  }
+  const postURL = meta => meta.url+"#"+meta.latest.id;
+  const newest = values => values.reduce((best,value)=>!best || value.latest.epoch>best.latest.epoch ? value:best,null);
+  function setText(el, value) {if(el) el.textContent=value;}
+  function updateRow(row,meta) {
+    row.dataset.count=String(meta.count);row.dataset.last=meta.latest.date;
+    setText(row.querySelector(".forum-topic-count strong"),String(meta.count));
+    setText(row.querySelector(".forum-topic-count span"),messageLabel(meta.count));
+    const a=row.querySelector(".forum-topic-last a");
+    if (a) a.href=postURL(meta);
+    const time=row.querySelector(".forum-topic-last time");
+    if (time) {time.dateTime=meta.latest.date;time.textContent=displayDate(meta.latest.date);}
+    setText(row.querySelector(".forum-topic-last .small"),meta.latest.author);
+  }
+  async function updateForum() {
+    const rows=[...rowList.querySelectorAll(".forum-topic-row")];
+    const results=await Promise.allSettled(rows.map(row=>topic(row.querySelector(".topic-name-text a").href)));
+    const reordered=rows.some((row,i)=>results[i].status==="fulfilled" && row.dataset.last!==results[i].value.latest.date);
+    results.forEach((result,i)=>{if(result.status==="fulfilled")updateRow(rows[i],result.value);});
+    if (reordered && results.every(r=>r.status==="fulfilled")) {
+      const ranked=rows.map((row,i)=>({row,meta:results[i].value,i}));
+      const pinned=row=>String(row.dataset.status).includes("important")?1:0;
+      ranked.sort((a,b)=>pinned(b.row)-pinned(a.row)||b.meta.latest.epoch-a.meta.latest.epoch||a.i-b.i);
+      ranked.forEach(({row})=>rowList.append(row));
+    }
+    window.dispatchEvent(new Event("hg:archive-metadata"));
+  }
+  async function updateSection(section) {
+    const forumURL=absolute(section.querySelector(".forum-info h3 a").href);
+    const links=await forumLinks(forumURL);
+    const values=await Promise.all(links.map(url=>topic(url)));
+    const count=values.reduce((sum,value)=>sum+value.count,0);
+    setText(section.querySelector(".forum-count"),values.length+" "+topicLabel(values.length)+" · "+count+" "+messageLabel(count));
+    const latest=newest(values);
+    const link=section.querySelector(".forum-latest > a");
+    if (link && latest){link.href=postURL(latest);link.textContent=latest.title;}
+    return {topics:values.length,messages:count};
+  }
+  async function updateIndex() {
+    const results=await Promise.allSettled(sections.map(updateSection));
+    if (results.every(r=>r.status==="fulfilled")) {
+      const total=results.reduce((a,r)=>({topics:a.topics+r.value.topics,messages:a.messages+r.value.messages}),{topics:0,messages:0});
+      const line=document.querySelector(".archive-intro .small");
+      if (line) line.textContent="Архив публичных публикаций с оригинального форума · "+total.topics+" "+topicLabel(total.topics)+" · "+total.messages+" "+messageLabel(total.messages)+".";
+    }
+  }
+  async function refresh() {
+    if (refreshing) return;
+    refreshing=true;requests=new Map();
+    try { if(rowList) await updateForum(); else await updateIndex(); }
+    catch (error) { console.warn("Holy Grail: счётчики не обновились",error); }
+    finally { refreshing=false; }
+  }
+  // Static values stay on screen until the lightweight text checks are complete.
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(refresh,{timeout:800});
+  else setTimeout(refresh,0);
+  window.addEventListener("pageshow",event=>{if(event.persisted)refresh();});
+})();

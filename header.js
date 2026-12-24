@@ -17,7 +17,7 @@
    const label=fresh?"Новые сообщения":"Обычная / прочитанная тема";
    if(icon){icon.setAttribute("aria-label",label);icon.title=label}
  })}
- check();window.addEventListener("pageshow",check);
+ check();window.addEventListener("pageshow",check);window.addEventListener("hg:archive-metadata",check);
 })();
 
 ;(() => {
