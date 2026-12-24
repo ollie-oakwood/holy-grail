@@ -570,4 +570,30 @@ body.hg-lightbox-open{overflow:hidden}
 .hg-post-share:hover,.hg-post-share:focus-visible{color:#831d13;background:rgba(184,167,151,.14)}
 .hg-post-share:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .hg-post-share-footer{display:flex;justify-content:flex-end;margin-top:8px}
-@media(max-width:768px){.hg-post-share{min-height:36px;padding:4px 6px;font-size:10px}.hg-post-share-footer{margin-top:7px}.hg-post-layout{padding-bottom:9px;border-bottom:1px solid rgba(184,167,151,.62);margin-bottom:26px}}
+@media(max-width:768px){.hg-post-share{min-height:36px;padding:4px 6px;font-size:10px}.hg-post-share-footer{margin-top:7px}}
+
+/* Posts are individual pale cards with a compact byline, not a forum profile column. */
+.hg-post-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"author date" "body body" "footer footer";align-items:center;gap:12px 10px;background:#f2e9e0;border:1px solid rgba(184,167,151,.36);border-radius:14px;padding:16px;margin:16px 0;box-shadow:0 1px 0 rgba(184,167,151,.14)}
+.hg-post-layout .post-layout-grid{display:contents}
+.hg-post-layout .post-author-card{grid-area:author;display:flex;align-items:center;justify-content:flex-start;width:auto;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none}
+.hg-post-layout .post-author-inner,.hg-post-layout .post-author-no-avatar .post-author-inner{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:auto;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none}
+.hg-post-layout .post-author-inner::before{content:none;display:none}
+.hg-post-layout .post-author-name{font:italic 700 16px/1.3 Georgia,"Times New Roman",serif;color:#831d13;text-align:left;margin:0;min-width:0;overflow-wrap:anywhere}
+.hg-post-layout .post-avatar{display:block;order:-1;flex:0 0 40px;width:40px;height:40px;max-width:none;object-fit:cover;border:1px solid rgba(97,70,54,.36);border-radius:50%;margin:0}
+.hg-post-layout .post-meta{grid-area:date;justify-content:flex-end;gap:0;margin:0;padding:0;font:italic 12px/1.35 var(--font);text-align:right}
+.hg-post-layout .post-meta::before,.hg-post-layout .post-meta::after{content:none;display:none}
+.hg-post-layout .post-meta a{white-space:nowrap}
+.hg-post-layout .post-body-content{grid-area:body;min-width:0;align-self:start}
+.hg-post-layout .hg-post-share-footer{grid-area:footer;margin:0}
+@media(max-width:768px){
+ .hg-post-layout{gap:10px 7px;margin:12px -6px;padding:12px 9px 8px;border-radius:13px}
+ .hg-post-layout .post-author-inner,.hg-post-layout .post-author-no-avatar .post-author-inner{gap:7px}
+ .hg-post-layout .post-avatar{flex-basis:34px;width:34px;height:34px}
+ .hg-post-layout .post-author-name{font-size:15px}
+ .hg-post-layout .post-meta{font-size:11px}
+}
+@media(max-width:360px){
+ .hg-post-layout .post-author-name{font-size:14px}
+ .hg-post-layout .post-avatar{flex-basis:30px;width:30px;height:30px}
+ .hg-post-layout .post-meta{font-size:10px}
+}
