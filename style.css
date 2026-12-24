@@ -383,3 +383,7 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 .hg-player .hg-radio-volume-row span{display:inline;margin:0;font:500 12px/1 var(--font)}
 .hg-radio-volume-row input[type=range]{width:76px}
 @media(max-width:768px){.hg-player{left:calc(50% - 17px);transform:translateX(-50%);min-width:0;top:34px}}
+
+/* Compact topic headings, leaving article content and section headings untouched. */
+.wrap.article>h1{font-size:clamp(17px,2.1vw,19px);font-weight:600;line-height:1.35;margin:0 0 8px}
+.wrap.article>h1+p.small{margin:0 0 13px}
