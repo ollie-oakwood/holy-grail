@@ -176,7 +176,6 @@
         });
         return el;
       }
-      meta.append(button("top"));
       const footer=document.createElement("div");footer.className="hg-post-share-footer";
       footer.append(button("bottom"));post.append(footer);
     }

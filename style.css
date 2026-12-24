@@ -570,4 +570,4 @@ body.hg-lightbox-open{overflow:hidden}
 .hg-post-share:hover,.hg-post-share:focus-visible{color:#831d13;background:rgba(184,167,151,.14)}
 .hg-post-share:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .hg-post-share-footer{display:flex;justify-content:flex-end;margin-top:8px}
-@media(max-width:768px){.hg-post-layout .post-meta{gap:5px}.hg-post-share{min-height:32px;padding:4px 5px;font-size:10px}.hg-post-share-footer{margin-top:5px}}
+@media(max-width:768px){.hg-post-share{min-height:36px;padding:4px 6px;font-size:10px}.hg-post-share-footer{margin-top:7px}.hg-post-layout{padding-bottom:9px;border-bottom:1px solid rgba(184,167,151,.62);margin-bottom:26px}}
