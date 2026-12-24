@@ -438,3 +438,6 @@ body.hg-lightbox-open{overflow:hidden}
 /* Standalone project views retain the archive menu, without the graphic hero. */
 .hg-app-page .hg-embed-wrap{margin-top:12px}
 @media(max-width:768px){.hg-app-page .hg-embed-wrap{margin-top:8px}}
+
+/* Category labels match the forum's warm paper tone. */
+.archive-grid .archive-group h2{color:#ebe2d8}
