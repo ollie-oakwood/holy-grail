@@ -80,8 +80,64 @@
     if(b<text.length){const space=text.lastIndexOf(" ",b);if(space>start)b=space;}
     return (a>0?"… ":"")+text.slice(a,b)+(b<text.length?" …":"");
   }
-  if(typeof module==="object"&&module.exports){module.exports={clean,parseTopic,parseSitemap,parseTerms,search,excerpt};return;}
+
+  function postEpoch(date){
+    if(!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})?)?$/.test(date))return null;
+    const value=Date.parse(date.length===10?date+"T00:00:00+03:00":/[zZ]|[+-]\d\d:\d\d$/.test(date)?date:date+"+03:00");
+    return Number.isFinite(value)?value:null;
+  }
+  function recentPosts(topics){
+    return topics.flatMap(t=>t.posts).map(p=>({...p,epoch:postEpoch(p.date)})).sort((a,b)=>
+      (b.epoch??-Infinity)-(a.epoch??-Infinity)||a.title.localeCompare(b.title,"ru")||Number(b.id.slice(5))-Number(a.id.slice(5)));
+  }
+  function setupRecent(){
+    const panel=document.querySelector("#hg-recent-panel");
+    if(!panel)return false;
+    const status=document.querySelector("#hg-recent-status"),results=document.querySelector("#hg-recent-results"),
+      more=document.querySelector("#hg-recent-more"),retry=document.querySelector("#hg-recent-retry");
+    const base=new URL("./",location.href);
+    let posts=[],shown=0,failed=0,busy=false;
+    function nextPage(){
+      const end=Math.min(shown+10,posts.length);
+      for(const post of posts.slice(shown,end)){
+        const item={...post,text:post.text||"Сообщение без текстового фрагмента."};
+        const article=resultCard(item,[],false);
+        if(post.epoch===null){
+          const meta=article.querySelector(".hg-search-result-meta");
+          meta.textContent=[post.section,"Дата в оригинале: "+(post.date||"не указана"),post.author].filter(Boolean).join(" · ");
+        }
+        results.append(article);
+      }
+      shown=end;more.hidden=shown>=posts.length;
+      if(!more.hidden)more.textContent="Показать ещё ("+Math.min(10,posts.length-shown)+")";
+      status.textContent="Показано "+shown+" из "+posts.length+" сообщений."+(failed?" Часть тем не загрузилась; можно повторить.":"")+(posts.some(p=>p.epoch===null)?" Сообщения без точной даты находятся в конце.":"");
+    }
+    async function build(){
+      if(busy)return;busy=true;posts=[];shown=0;failed=0;results.replaceChildren();more.hidden=true;retry.hidden=true;panel.setAttribute("aria-busy","true");
+      status.textContent="Открываю карту архива…";
+      try{
+        const urls=parseSitemap(await fetchText(new URL("sitemap.xml",base)),base.href);
+        if(!urls.length)throw Error("Нет тем");
+        let next=0,done=0;const topics=[];
+        await Promise.all(Array.from({length:Math.min(6,urls.length)},async()=>{
+          while(next<urls.length){
+            const url=urls[next++];
+            try{topics.push(parseTopic(await fetchText(url),url));}catch{failed++;}
+            done++;status.textContent="Читаю темы: "+done+" из "+urls.length+"…";
+          }
+        }));
+        posts=recentPosts(topics);
+        if(!posts.length)throw Error("Нет публикаций");
+        retry.hidden=failed===0;nextPage();
+      }catch{status.textContent="Архив не загрузился. Повтори попытку.";retry.hidden=false;}
+      finally{busy=false;panel.setAttribute("aria-busy","false");}
+    }
+    more.addEventListener("click",nextPage);retry.addEventListener("click",build);build();
+    return true;
+  }
+  if(typeof module==="object"&&module.exports){module.exports={clean,parseTopic,parseSitemap,parseTerms,search,excerpt,recentPosts,postEpoch};return;}
   if(typeof document==="undefined")return;
+  if(setupRecent())return;
   const form=document.querySelector("#hg-search-form"),input=document.querySelector("#hg-search-query");
   const status=document.querySelector("#hg-search-status"),results=document.querySelector("#hg-search-results");
   const retry=document.querySelector("#hg-search-retry"),more=document.querySelector("#hg-search-more");
