@@ -40,12 +40,13 @@
     return {title,count:articles.length,latest};
   }
   // The key list comes from each forum's own list, so adding a topic there also updates the homepage.
-  function forumTopicLinks(html) {
+  function forumTopicEntries(html) {
     const main = html.match(/<ul\b[^>]*class=["'][^"']*\bforum-topics\b[^"']*["'][^>]*>([\s\S]*?)<\/ul>/i)?.[1];
-    if (!main) throw Error("Нет списка тем");
-    return [...main.matchAll(/<div\b[^>]*class=["'][^"']*\btopic-name-text\b[^"']*["'][^>]*>\s*<a\b[^>]*href=["']([^"']+)["']/gi)].map(m=>m[1]);
+    if (main === undefined) throw Error("Нет списка тем");
+    return [...main.matchAll(/<div\b[^>]*class=["'][^"']*\btopic-name-text\b[^"']*["'][^>]*>\s*<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m=>({href:m[1],title:textOnly(m[2])}));
   }
-  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,messageLabel,topicLabel,displayDate}; return; }
+  const forumTopicLinks = html => forumTopicEntries(html).map(t=>t.href);
+  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,forumTopicEntries,messageLabel,topicLabel,displayDate}; return; }
   if (typeof document === "undefined") return;
   const topicHeader = document.querySelector(".wrap.article > h1 + p.small");
   if (topicHeader) {
@@ -89,11 +90,36 @@
     }
     return requests.get(url);
   }
-  async function forumLinks(url) {
-    const key="forum:"+url, saved=stored(key);
+  async function forumEntries(url) {
+    const key="forum-entries:"+url, saved=stored(key);
     if (saved) return saved;
-    const links=[...new Set(forumTopicLinks(await fetchText(url)).map(href=>absolute(href,url)))];
-    save(key,links);return links;
+    const entries = forumTopicEntries(await fetchText(url)).map(t=>({url:absolute(t.href,url),title:t.title})).filter(t=>/\/topics\/\d+\.html$/.test(new URL(t.url).pathname)&&t.title);
+    const unique=[...new Map(entries.map(t=>[t.url,t])).values()];
+    save(key,unique);return unique;
+  }
+  function renderSectionTopics(section,entries) {
+    const info=section.querySelector(".forum-info");
+    if (!info) return;
+    let details=info.querySelector(".hg-section-topics");
+    if (!details) {
+      details=document.createElement("details");details.className="hg-section-topics";
+      const summary=document.createElement("summary");summary.textContent="Темы";details.append(summary);info.append(details);
+    }
+    const list=document.createElement("ul");
+    if (!entries.length) {
+      const row=document.createElement("li");row.className="hg-section-empty";row.textContent="Пока нет тем.";list.append(row);
+    }
+    entries.forEach(entry=>{
+      const row=document.createElement("li"), link=document.createElement("a");
+      link.href=entry.url;link.textContent=entry.title;row.append(link);list.append(row);
+    });
+    const current=details.querySelector("ul");
+    if (current) {
+      // Preserve keyboard focus when a cached or refreshed list is unchanged.
+      const currentLinks=[...current.querySelectorAll("a")];
+      if (entries.length && currentLinks.length===entries.length && currentLinks.every((a,i)=>a.href===entries[i].url&&a.textContent===entries[i].title)) return;
+      current.replaceWith(list);
+    } else details.append(list);
   }
   const postURL = meta => meta.url+"#"+meta.latest.id;
   const newest = values => values.reduce((best,value)=>!best || value.latest.epoch>best.latest.epoch ? value:best,null);
@@ -123,8 +149,9 @@
   }
   async function updateSection(section) {
     const forumURL=absolute(section.querySelector(".forum-info h3 a").href);
-    const links=await forumLinks(forumURL);
-    const values=await Promise.all(links.map(url=>topic(url)));
+    const entries=await forumEntries(forumURL);
+    renderSectionTopics(section,entries);
+    const values=await Promise.all(entries.map(entry=>topic(entry.url)));
     const count=values.reduce((sum,value)=>sum+value.count,0);
     setText(section.querySelector(".forum-count"),values.length+" "+topicLabel(values.length)+" · "+count+" "+messageLabel(count));
     const latest=newest(values);
