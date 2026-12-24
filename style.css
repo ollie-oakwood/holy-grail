@@ -479,7 +479,7 @@ body.hg-lightbox-open{overflow:hidden}
  .archive-grid>.archive-group.card{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:12px;padding:0 14px 14px;border:1px solid rgba(184,167,151,.23);border-radius:12px;box-shadow:0 1px 0 rgba(201,189,176,.55)}
  .archive-grid>.archive-group.card:not(:has(>.forum-overview+.forum-overview)){grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-content:stretch}
  .archive-grid>.archive-group.card:nth-of-type(-n+2):not(:has(>.forum-overview+.forum-overview)){grid-column:auto}
- .archive-grid>.archive-group.card>h2{grid-column:1/-1;justify-content:flex-start;margin:0;min-height:0;padding:13px 5px 9px;border-radius:0;border-bottom:1px solid rgba(184,167,151,.52);background:none;color:#831d13;font-weight:700;font-size:12px;line-height:1.35;letter-spacing:.045em;text-align:left}
+ .archive-grid>.archive-group.card>h2{grid-column:1/-1;justify-content:flex-start;margin:0;min-height:0;padding:13px 5px 9px;border-radius:0;border-bottom:1px solid rgba(184,167,151,.52);background:none;color:#831d13;font:italic 700 16px/1.35 Georgia,"Times New Roman",serif;letter-spacing:0;text-transform:none;text-align:left}
  .archive-grid .forum-overview{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0;padding:13px;border:1px solid rgba(184,167,151,.36);border-radius:10px;background:rgba(255,255,255,.16)}
  .archive-grid .forum-overview:last-child{padding-bottom:13px;border:1px solid rgba(184,167,151,.36)}
  .archive-grid .forum-overview:last-child:nth-of-type(odd){grid-column:1/-1}
@@ -487,4 +487,12 @@ body.hg-lightbox-open{overflow:hidden}
  .archive-grid .forum-latest{margin-top:auto;padding:8px 0 0;border-left:0;border-top:1px dotted rgba(184,167,151,.45);gap:3px}
  .archive-grid>.archive-group.card:not(:has(>.forum-overview+.forum-overview))>.forum-overview{padding:4px 5px 5px;border:0;border-radius:0;background:none}
  .archive-grid .hg-section-topics>summary{min-height:28px}
+}
+
+/* Desktop cards rise gently, just as on the trainer's map of understanding. */
+@media(min-width:769px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .archive-grid>.archive-group.card:not(:has(>.forum-overview+.forum-overview)),
+ .archive-grid>.archive-group.card:has(>.forum-overview+.forum-overview)>.forum-overview{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+ .archive-grid>.archive-group.card:not(:has(>.forum-overview+.forum-overview)):hover,
+ .archive-grid>.archive-group.card:has(>.forum-overview+.forum-overview)>.forum-overview:hover{transform:translateY(-2px);box-shadow:0 5px 16px #3f2f2510;border-color:rgba(184,167,151,.65);position:relative;z-index:1}
 }
