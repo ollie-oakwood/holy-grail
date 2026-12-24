@@ -434,3 +434,7 @@ body.hg-lightbox-open{overflow:hidden}
 @keyframes hg-gallery-shade-out{to{opacity:0}}
 @media(max-width:768px){.hg-lightbox[open]{grid-template-rows:max(52px,calc(env(safe-area-inset-top) + 18px)) minmax(0,1fr) max(82px,calc(env(safe-area-inset-bottom) + 75px))}.hg-lightbox.hg-lightbox-single[open]{grid-template-rows:max(52px,calc(env(safe-area-inset-top) + 18px)) minmax(0,1fr) max(46px,calc(env(safe-area-inset-bottom) + 26px))}.hg-lightbox-footer{gap:4px;padding-bottom:max(6px,env(safe-area-inset-bottom))}.hg-lightbox .hg-lightbox-thumb{width:44px;height:44px}.hg-lightbox-thumb-track{gap:6px}.hg-lightbox-count{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.hg-lightbox[open] .hg-lightbox-stage,.hg-lightbox[open]::backdrop,.hg-lightbox.hg-lightbox-closing .hg-lightbox-stage,.hg-lightbox.hg-lightbox-closing::backdrop,.hg-lightbox .hg-lightbox-thumb{animation:none;transition:none}}
+
+/* Standalone project views retain the archive menu, without the graphic hero. */
+.hg-app-page .hg-embed-wrap{margin-top:12px}
+@media(max-width:768px){.hg-app-page .hg-embed-wrap{margin-top:8px}}
