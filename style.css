@@ -507,3 +507,13 @@ body.hg-lightbox-open{overflow:hidden}
  .archive-grid .hg-section-topics li.hg-section-empty{padding:6px 8px}
 }
 @media(min-width:769px) and (prefers-reduced-motion:reduce){.archive-grid .hg-section-topics li a{transition:none}}
+
+/* Per-reader new-message markers on the desktop archive. */
+.hg-unread-badge,.hg-section-new-dot{display:none}
+@media(min-width:769px){
+ .archive-grid>.archive-group.card>h2{gap:10px}
+ .archive-grid .hg-unread-badge:not([hidden]){display:inline-flex;align-items:center;flex:none;margin-inline-start:auto;padding:3px 7px;background:#831d13;color:#f8eee5;border-radius:6px;font:600 9px/1.3 var(--font);letter-spacing:0;text-transform:none;white-space:nowrap}
+ .archive-grid .hg-section-new-dot:not([hidden]){display:inline-block;width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#a62b21}
+ .archive-grid .hg-section-topics li a.hg-topic-unread{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .archive-grid .hg-section-topics li a.hg-topic-unread::after{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#a62b21}
+}

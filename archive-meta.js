@@ -37,7 +37,34 @@
       if (Number.isFinite(item.epoch) && (!latest || item.epoch >= latest.epoch)) latest = item;
     }
     if (!latest) throw Error('Нет абсолютной даты публикации');
-    return {title,count:articles.length,latest};
+    return {title,count:articles.length,latest,maxPostId:Math.max(...[...ids].map(id=>Number(id.slice(5))))};
+  }
+  const READ_PREFIX="hg.topic.read-id.";
+  const LEGACY_READ_PREFIX="hg.topic.read.";
+  const FRESH_WINDOW=7*86400000;
+  const topicId=url=>String(url||"").match(/\/topics\/(\d+)\.html(?:[?#].*)?$/)?.[1];
+  function readNumber(key) {
+    try {const raw=localStorage.getItem(key);if(raw===null)return null;const n=Number(raw);return Number.isSafeInteger(n)&&n>=0?n:null;} catch {return null;}
+  }
+  function writeReadId(id,n) {
+    if (!id || !Number.isSafeInteger(n)||n<0) return;
+    try{localStorage.setItem(READ_PREFIX+id,String(Math.max(n,readNumber(READ_PREFIX+id)??0)));}catch{}
+  }
+  function initialUnread(meta,seenCount,now=Date.now()) {
+    if (seenCount!==null && seenCount>0) return meta.count>seenCount;
+    const age=now-meta.latest.epoch;
+    return Number.isFinite(age)&&age>=0&&age<FRESH_WINDOW;
+  }
+  function unread(meta) {
+    const id=topicId(meta.url);
+    if(!id)return false;
+    const readId=readNumber(READ_PREFIX+id);
+    if(readId!==null)return meta.maxPostId>readId;
+    const fresh=initialUnread(meta,readNumber(LEGACY_READ_PREFIX+id));
+    // First encounter: the older archive is the baseline; genuinely recent entries
+    // and updates remain marked until the reader opens the topic.
+    writeReadId(id,fresh?Math.max(0,meta.maxPostId-1):meta.maxPostId);
+    return fresh;
   }
   // The key list comes from each forum's own list, so adding a topic there also updates the homepage.
   function forumTopicEntries(html) {
@@ -46,11 +73,14 @@
     return [...main.matchAll(/<div\b[^>]*class=["'][^"']*\btopic-name-text\b[^"']*["'][^>]*>\s*<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m=>({href:m[1],title:textOnly(m[2])}));
   }
   const forumTopicLinks = html => forumTopicEntries(html).map(t=>t.href);
-  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,forumTopicEntries,messageLabel,topicLabel,displayDate}; return; }
+  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,forumTopicEntries,initialUnread,messageLabel,topicLabel,displayDate}; return; }
   if (typeof document === "undefined") return;
   const topicHeader = document.querySelector(".wrap.article > h1 + p.small");
   if (topicHeader) {
-    const total = document.querySelectorAll("article.forum-post").length;
+    const posts=[...document.querySelectorAll("article.forum-post")];
+    const total=posts.length;
+    const lastId=Math.max(0,...posts.map(p=>Number(/^post-(\d+)$/.exec(p.id)?.[1]||0)));
+    if(lastId>0)writeReadId(topicId(location.href),lastId);
     topicHeader.textContent = total + " " + messageLabel(total);
     return; // A topic needs no extra network requests.
   }
@@ -78,9 +108,10 @@
     return response.text();
   });
   const TTL = 20000; // Short session cache avoids refetches while moving among sections.
-  function stored(key) { try { const x=JSON.parse(sessionStorage.getItem("hg.meta.v1."+key)||"null"); return x && Date.now()-x.at<TTL ? x.value:null; } catch { return null; } }
-  function save(key,value) { try {sessionStorage.setItem("hg.meta.v1."+key,JSON.stringify({at:Date.now(),value}));} catch {} }
-  let requests = new Map(), refreshing = false;
+  function stored(key) { try { const x=JSON.parse(sessionStorage.getItem("hg.meta.v2."+key)||"null"); return x && Date.now()-x.at<TTL ? x.value:null; } catch { return null; } }
+  function save(key,value) { try {sessionStorage.setItem("hg.meta.v2."+key,JSON.stringify({at:Date.now(),value}));} catch {} }
+  let requests = new Map(), refreshing = false, lastRefresh=0;
+  const sectionMetadata=new Map(), rowMetadata=new Map();
   function topic(href,base) {
     const url=absolute(href,base);
     if (!/\/topics\/\d+\.html$/.test(new URL(url).pathname)) return Promise.reject(Error("Не адрес темы"));
@@ -121,11 +152,49 @@
       current.replaceWith(list);
     } else details.append(list);
   }
+  function markGroupBadges() {
+    document.querySelectorAll(".archive-grid>.archive-group").forEach(group=>{
+      const title=group.querySelector("h2");
+      if(!title)return;
+      let badge=title.querySelector(".hg-unread-badge");
+      if(!badge){badge=document.createElement("span");badge.className="hg-unread-badge";badge.textContent="Новые сообщения";badge.hidden=true;title.append(badge);}
+      badge.hidden=!group.querySelector(".forum-overview.hg-section-unread");
+    });
+  }
+  function renderSectionUnread(section,values) {
+    const byURL=new Map(values.map(m=>[m.url,m]));
+    const links=[...section.querySelectorAll(".hg-section-topics li a")];
+    for(const a of links){
+      const m=byURL.get(absolute(a.href));
+      if(!m)continue;
+      const isNew=unread(m);
+      a.classList.toggle("hg-topic-unread",isNew);
+      if(isNew)a.setAttribute("aria-label",a.textContent.trim()+" — новые сообщения");
+      else a.removeAttribute("aria-label");
+    }
+    const hasUnread=links.some(a=>a.classList.contains("hg-topic-unread"));
+    section.classList.toggle("hg-section-unread",hasUnread);
+    const summary=section.querySelector(".hg-section-topics summary");
+    if(summary){
+      let dot=summary.querySelector(".hg-section-new-dot");
+      if(!dot){dot=document.createElement("span");dot.className="hg-section-new-dot";dot.setAttribute("role","img");dot.setAttribute("aria-label","Есть новые сообщения");summary.append(dot);}
+      dot.hidden=!hasUnread;
+    }
+  }
+  function syncUnread() {
+    for(const [section,values] of sectionMetadata)renderSectionUnread(section,values);
+    if(sections.length)markGroupBadges();
+    for(const [row,m] of rowMetadata){
+      row.dataset.hgUnread=unread(m)?"1":"0";
+    }
+    if(rowMetadata.size)window.dispatchEvent(new Event("hg:archive-metadata"));
+  }
   const postURL = meta => meta.url+"#"+meta.latest.id;
   const newest = values => values.reduce((best,value)=>!best || value.latest.epoch>best.latest.epoch ? value:best,null);
   function setText(el, value) {if(el) el.textContent=value;}
   function updateRow(row,meta) {
     row.dataset.count=String(meta.count);row.dataset.last=meta.latest.date;
+    rowMetadata.set(row,meta);row.dataset.hgUnread=unread(meta)?"1":"0";
     setText(row.querySelector(".forum-topic-count strong"),String(meta.count));
     setText(row.querySelector(".forum-topic-count span"),messageLabel(meta.count));
     const a=row.querySelector(".forum-topic-last a");
@@ -151,7 +220,10 @@
     const forumURL=absolute(section.querySelector(".forum-info h3 a").href);
     const entries=await forumEntries(forumURL);
     renderSectionTopics(section,entries);
-    const values=await Promise.all(entries.map(entry=>topic(entry.url)));
+    const results=await Promise.allSettled(entries.map(entry=>topic(entry.url)));
+    const values=results.filter(r=>r.status==="fulfilled").map(r=>r.value);
+    sectionMetadata.set(section,values);renderSectionUnread(section,values);markGroupBadges();
+    if(values.length!==entries.length)throw Error("Не все темы загрузились");
     const count=values.reduce((sum,value)=>sum+value.count,0);
     setText(section.querySelector(".forum-count"),values.length+" "+topicLabel(values.length)+" · "+count+" "+messageLabel(count));
     const latest=newest(values);
@@ -172,10 +244,12 @@
     refreshing=true;requests=new Map();
     try { if(rowList) await updateForum(); else await updateIndex(); }
     catch (error) { console.warn("Holy Grail: счётчики не обновились",error); }
-    finally { refreshing=false; }
+    finally { refreshing=false;lastRefresh=Date.now(); }
   }
   // Static values stay on screen until the lightweight text checks are complete.
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(refresh,{timeout:800});
   else setTimeout(refresh,0);
-  window.addEventListener("pageshow",event=>{if(event.persisted)refresh();});
+  window.addEventListener("pageshow",event=>{if(event.persisted){syncUnread();refresh();}});
+  window.addEventListener("storage",event=>{if(event.key===null||event.key.startsWith(READ_PREFIX)||event.key.startsWith(LEGACY_READ_PREFIX))syncUnread();});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){syncUnread();if(Date.now()-lastRefresh>TTL)refresh();}});
 })();
