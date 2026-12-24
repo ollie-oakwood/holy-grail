@@ -40,6 +40,39 @@
        }
        schedule();
      };
+     // A movement key on the parent page gives Baymini keyboard focus.
+     // Forward that first press too; later key events go directly to the game.
+     const gameKeys=new Set(["ArrowDown","ArrowLeft","ArrowRight","ArrowUp"," ","a","A","ф","d","D","в","w","W","ц","e","E","у","У"]);
+     const bridged=new Set();
+     const canvas=!isTrainer&&frame.dataset.embed==="baymini"?doc.getElementById("game"):null;
+     const keyId=e=>e.code||e.key;
+     const interactive=target=>target?.closest?.("a,button,input,textarea,select,summary,[contenteditable]:not([contenteditable='false']),[role=button],[role=textbox]");
+     const relay=(type,e)=>canvas.dispatchEvent(new win.KeyboardEvent(type,{
+       key:e.key,code:e.code,location:e.location,repeat:e.repeat,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,bubbles:true,cancelable:true
+     }));
+     const keydown=e=>{
+       if(!canvas?.isConnected||!gameKeys.has(e.key)||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||interactive(e.target))return;
+       try{
+         frame.focus({preventScroll:true});
+         try{canvas.focus({preventScroll:true});}catch{canvas.focus();}
+         relay("keydown",e);
+         bridged.add(keyId(e));
+         e.preventDefault();
+       }catch{/* Keep click-to-focus fallback. */}
+     };
+     const keyup=e=>{
+       if(!canvas?.isConnected||!bridged.has(keyId(e)))return;
+       bridged.delete(keyId(e));
+       try{relay("keyup",e);e.preventDefault();}catch{}
+     };
+     const childKeyup=e=>bridged.delete(keyId(e));
+     const childBlur=()=>bridged.clear();
+     if(canvas){
+       document.addEventListener("keydown",keydown,true);
+       document.addEventListener("keyup",keyup,true);
+       doc.addEventListener("keyup",childKeyup,true);
+       win.addEventListener("blur",childBlur);
+     }
      const click=()=>setTimeout(navigate,80);
      const load=()=>schedule();
      if(typeof ResizeObserver!=="undefined"){
@@ -56,7 +89,7 @@
      if(isTrainer)root.addEventListener("click",click,true);
      win.addEventListener("hashchange",navigate);
      window.addEventListener("resize",schedule);
-     unbind=()=>{root.removeEventListener("load",load,true);root.removeEventListener("click",click,true);win.removeEventListener("hashchange",navigate);window.removeEventListener("resize",schedule)};
+     unbind=()=>{root.removeEventListener("load",load,true);root.removeEventListener("click",click,true);win.removeEventListener("hashchange",navigate);window.removeEventListener("resize",schedule);if(canvas){document.removeEventListener("keydown",keydown,true);document.removeEventListener("keyup",keyup,true);doc.removeEventListener("keyup",childKeyup,true);win.removeEventListener("blur",childBlur);bridged.clear();}};
      doc.fonts?.ready.then(schedule);
      schedule();
    }catch(e){/* retain the scrollable fallback frame */ }
