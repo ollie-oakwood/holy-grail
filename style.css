@@ -517,3 +517,9 @@ body.hg-lightbox-open{overflow:hidden}
  .archive-grid .hg-section-topics li a.hg-topic-unread{display:flex;align-items:center;justify-content:space-between;gap:8px}
  .archive-grid .hg-section-topics li a.hg-topic-unread::after{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#a62b21}
 }
+
+/* Match the native menu link style for the read-all action. */
+.hg-topnav .hg-mark-read{appearance:none;display:inline-block;background:transparent;border:0;padding:0;margin:0;font:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:#c4b4a8;font-weight:500;cursor:pointer;line-height:inherit}
+.hg-topnav .hg-mark-read:hover,.hg-topnav .hg-mark-read:focus-visible{color:#fff}
+.hg-topnav .hg-mark-read:disabled{opacity:.65;cursor:wait}
+.hg-topnav .hg-mark-read:focus-visible{outline:1px solid currentColor;outline-offset:3px;border-radius:2px}

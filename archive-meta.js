@@ -66,6 +66,65 @@
     writeReadId(id,fresh?Math.max(0,meta.maxPostId-1):meta.maxPostId);
     return fresh;
   }
+
+  // Read every currently published topic from the same sitemap as search.
+  // Never mark an entire future date range: each topic uses its own highest post ID.
+  async function collectReadSnapshot(urls, readText) {
+    if (!urls.length) throw Error("Нет тем в списке");
+    const result = new Map();
+    let next=0;
+    await Promise.all(Array.from({length:Math.min(6,urls.length)},async()=>{
+      while(next<urls.length){
+        const url=urls[next++],id=topicId(url);
+        if(!id)throw Error("Некорректный адрес темы");
+        const meta=summarize(await readText(url));
+        result.set(id,meta.maxPostId);
+      }
+    }));
+    return result;
+  }
+  function markReadSnapshot(snapshot,storage) {
+    for(const [id,n] of snapshot) {
+      const current=Number(storage.getItem(READ_PREFIX+id));
+      storage.setItem(READ_PREFIX+id,String(Math.max(n,Number.isSafeInteger(current)&&current>=0?current:0)));
+    }
+  }
+  function setupMarkAll() {
+    const button=document.querySelector(".hg-mark-read");
+    if(!button)return;
+    const root=new URL(".",document.currentScript.src);
+    let timer;
+    const label="Всё прочитано";
+    async function readText(url) {
+      const response=await fetch(url,{cache:"no-cache",credentials:"same-origin"});
+      if(!response.ok)throw Error("HTTP "+response.status);
+      return response.text();
+    }
+    button.addEventListener("click",async()=>{
+      clearTimeout(timer);
+      button.disabled=true;button.textContent="Отмечаю…";button.setAttribute("aria-busy","true");
+      try {
+        const xml=new DOMParser().parseFromString(await readText(new URL("sitemap.xml",root)),"application/xml");
+        if(xml.querySelector("parsererror"))throw Error("Некорректная карта сайта");
+        const urls=[...new Set([...xml.getElementsByTagNameNS("*","loc")].map(el=>{
+          const u=new URL(el.textContent.trim(),root);
+          return u.origin===root.origin&&u.pathname.startsWith(root.pathname)&&/^topics\/\d+\.html$/.test(u.pathname.slice(root.pathname.length))?u.href:null;
+        }).filter(Boolean))];
+        const snapshot=await collectReadSnapshot(urls,readText);
+        markReadSnapshot(snapshot,localStorage);
+        window.dispatchEvent(new Event("hg:read-all"));
+        button.textContent="Всё прочитано ✓";
+      } catch(error) {
+        window.dispatchEvent(new Event("hg:read-all"));
+        console.warn("Holy Grail: не удалось отметить все темы",error);
+        button.textContent="Повторить";
+        button.title="Не удалось отметить все темы. Попробуйте ещё раз.";
+      } finally {
+        button.disabled=false;button.removeAttribute("aria-busy");
+        timer=setTimeout(()=>{button.textContent=label;button.removeAttribute("title");},2500);
+      }
+    });
+  }
   // The key list comes from each forum's own list, so adding a topic there also updates the homepage.
   function forumTopicEntries(html) {
     const main = html.match(/<ul\b[^>]*class=["'][^"']*\bforum-topics\b[^"']*["'][^>]*>([\s\S]*?)<\/ul>/i)?.[1];
@@ -73,8 +132,9 @@
     return [...main.matchAll(/<div\b[^>]*class=["'][^"']*\btopic-name-text\b[^"']*["'][^>]*>\s*<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m=>({href:m[1],title:textOnly(m[2])}));
   }
   const forumTopicLinks = html => forumTopicEntries(html).map(t=>t.href);
-  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,forumTopicEntries,initialUnread,messageLabel,topicLabel,displayDate}; return; }
+  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,forumTopicEntries,initialUnread,messageLabel,topicLabel,displayDate,collectReadSnapshot,markReadSnapshot}; return; }
   if (typeof document === "undefined") return;
+  setupMarkAll();
   const topicHeader = document.querySelector(".wrap.article > h1 + p.small");
   if (topicHeader) {
     const posts=[...document.querySelectorAll("article.forum-post")];
@@ -250,6 +310,7 @@
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(refresh,{timeout:800});
   else setTimeout(refresh,0);
   window.addEventListener("pageshow",event=>{if(event.persisted){syncUnread();refresh();}});
+  window.addEventListener("hg:read-all",syncUnread);
   window.addEventListener("storage",event=>{if(event.key===null||event.key.startsWith(READ_PREFIX)||event.key.startsWith(LEGACY_READ_PREFIX))syncUnread();});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){syncUnread();if(Date.now()-lastRefresh>TTL)refresh();}});
 })();
