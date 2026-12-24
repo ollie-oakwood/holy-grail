@@ -160,7 +160,7 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 }
 
 /* Compact directory layout, matching original RusFF Open Runde sizing. */
-.archive-grid{gap:18px}
+.archive-grid{gap:12px}
 .archive-group.card{padding-bottom:13px}
 .archive-group h2{min-height:25px;padding:5px 12px;font-size:11px;margin-bottom:10px}
 .forum-overview{grid-template-columns:minmax(0,1fr) minmax(150px,30%);gap:24px;padding:10px 10px 13px;border-bottom:2px dotted #dfd1c0}
@@ -358,3 +358,28 @@ details:not(.hg-radio)>summary{cursor:pointer;color:#7b5c4a;font-weight:700}
 
 /* Consistent rounded corners for illustrations in post content only. */
 .hg-post-layout .post-body-content img{border-radius:12px}
+
+/* Holy Grail Radio — compact custom interface matching the original forum. */
+.hg-player{top:39px;left:-34px;width:min(210px,calc(100vw - 28px));min-width:0;padding:10px 12px;color:#5d412f;background:rgba(235,226,216,.96);border:1px solid #d2bda8;border-radius:10px;box-shadow:0 3px 8px rgba(93,65,47,.12);text-align:center;backdrop-filter:blur(7px)}
+.hg-player>span{display:block;color:#5d412f;font:500 10px/1.3 var(--font);margin:0 0 6px}
+.hg-player audio{max-width:100%;margin:auto}
+.hg-player-enhanced audio{display:none}
+.hg-radio-controls{display:grid;gap:6px;min-width:0}
+.hg-radio-buttons{display:flex;justify-content:center;align-items:center;gap:18px}
+.hg-radio-buttons button{width:22px;height:22px;padding:0;display:grid;place-items:center;border:0;border-radius:4px;background:transparent;color:#5d412f;font:700 17px/1 Arial,sans-serif;cursor:pointer}
+.hg-radio-buttons button:not(:disabled):hover{background:rgba(97,70,54,.09)}
+.hg-radio-buttons button:disabled{opacity:.52;cursor:default}
+.hg-radio-buttons button:focus-visible,.hg-radio-controls input:focus-visible{outline:2px solid #982a08;outline-offset:3px}
+.hg-radio-play svg{width:12px;height:12px;fill:currentColor}
+.hg-radio-controls input[type=range]{--fill:0%;appearance:none;-webkit-appearance:none;display:block;width:100%;margin:0;min-width:0;height:15px;background:transparent;cursor:pointer;accent-color:#4a2b17}
+.hg-radio-controls input[type=range]:disabled{cursor:default}
+.hg-radio-controls input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(to right,#5d412f var(--fill),#d7c8bb var(--fill))}
+.hg-radio-controls input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:linear-gradient(to right,#5d412f var(--fill),#d7c8bb var(--fill))}
+.hg-radio-controls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border-radius:50%;border:0;background:#614636;margin-top:-3px}
+.hg-radio-controls input[type=range]::-moz-range-thumb{width:9px;height:9px;border-radius:50%;border:0;background:#614636}
+.hg-radio-progress:disabled::-webkit-slider-thumb{opacity:0}
+.hg-radio-progress:disabled::-moz-range-thumb{opacity:0}
+.hg-radio-volume-row{display:flex;justify-content:center;align-items:center;gap:8px;width:94px;max-width:100%;margin:0 auto}
+.hg-player .hg-radio-volume-row span{display:inline;margin:0;font:500 12px/1 var(--font)}
+.hg-radio-volume-row input[type=range]{width:76px}
+@media(max-width:768px){.hg-player{left:calc(50% - 17px);transform:translateX(-50%);min-width:0;top:34px}}
