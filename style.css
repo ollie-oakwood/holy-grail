@@ -496,3 +496,14 @@ body.hg-lightbox-open{overflow:hidden}
  .archive-grid>.archive-group.card:not(:has(>.forum-overview+.forum-overview)):hover,
  .archive-grid>.archive-group.card:has(>.forum-overview+.forum-overview)>.forum-overview:hover{transform:translateY(-2px);box-shadow:0 5px 16px #3f2f2510;border-color:rgba(184,167,151,.65);position:relative;z-index:1}
 }
+
+/* Desktop topic rows: the entire visible strip is a link. */
+@media(min-width:769px){
+ .archive-grid .hg-section-topics>ul{padding:3px 4px 8px}
+ .archive-grid .hg-section-topics li{padding:0}
+ .archive-grid .hg-section-topics li a{display:block;width:100%;padding:6px 8px;border-radius:6px;transition:background .16s ease,color .16s ease}
+ .archive-grid .hg-section-topics li a:hover,.archive-grid .hg-section-topics li a:focus-visible{background:rgba(184,167,151,.16);color:var(--accent);text-decoration:none}
+ .archive-grid .hg-section-topics li a:focus-visible{outline-offset:-2px}
+ .archive-grid .hg-section-topics li.hg-section-empty{padding:6px 8px}
+}
+@media(min-width:769px) and (prefers-reduced-motion:reduce){.archive-grid .hg-section-topics li a{transition:none}}
