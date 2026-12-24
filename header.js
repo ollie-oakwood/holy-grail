@@ -76,7 +76,7 @@
   const dialog = document.createElement("dialog");
   dialog.className = "hg-lightbox";
   dialog.setAttribute("aria-label", "Просмотр изображений");
-  dialog.innerHTML = '<button type="button" class="hg-lightbox-close" aria-label="Закрыть" title="Закрыть (Esc)">×</button><div class="hg-lightbox-stage"><img class="hg-lightbox-image" alt="" draggable="false"></div><button type="button" class="hg-lightbox-prev" aria-label="Предыдущее изображение" title="Предыдущее изображение">‹</button><button type="button" class="hg-lightbox-next" aria-label="Следующее изображение" title="Следующее изображение">›</button><div class="hg-lightbox-count" aria-live="polite"></div>';
+  dialog.innerHTML = '<button type="button" class="hg-lightbox-close" aria-label="Закрыть" title="Закрыть (Esc)">×</button><div class="hg-lightbox-stage"><img class="hg-lightbox-image" alt="" draggable="false"></div><button type="button" class="hg-lightbox-prev" aria-label="Предыдущее изображение" title="Предыдущее изображение">‹</button><button type="button" class="hg-lightbox-next" aria-label="Следующее изображение" title="Следующее изображение">›</button><div class="hg-lightbox-footer"><div class="hg-lightbox-thumbs" aria-label="Миниатюры изображений"><div class="hg-lightbox-thumb-track"></div></div><div class="hg-lightbox-count" aria-live="polite"></div></div>';
   document.body.append(dialog);
   const close = dialog.querySelector(".hg-lightbox-close");
   const stage = dialog.querySelector(".hg-lightbox-stage");
@@ -84,8 +84,42 @@
   const previous = dialog.querySelector(".hg-lightbox-prev");
   const next = dialog.querySelector(".hg-lightbox-next");
   const count = dialog.querySelector(".hg-lightbox-count");
-  let active = [], index = 0, trigger = null, touch = null;
-  const render = () => {
+  const strip = dialog.querySelector(".hg-lightbox-thumbs");
+  const track = dialog.querySelector(".hg-lightbox-thumb-track");
+  const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let active = [], index = 0, trigger = null, touch = null, thumbButtons = [], sequence = 0, closing = false;
+  const buildThumbs = () => {
+    strip.hidden = active.length < 2;
+    dialog.classList.toggle("hg-lightbox-single", active.length < 2);
+    thumbButtons = active.length < 2 ? [] : active.map((source, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "hg-lightbox-thumb";
+      button.setAttribute("aria-label", "Фото " + (i + 1) + ": " + (source.alt || "изображение"));
+      const thumb = document.createElement("img");
+      thumb.src = source.currentSrc || source.src;
+      thumb.alt = "";
+      thumb.draggable = false;
+      thumb.loading = "lazy";
+      button.append(thumb);
+      button.addEventListener("click", () => select(i));
+      return button;
+    });
+    track.replaceChildren(...thumbButtons);
+    strip.scrollLeft = 0;
+  };
+  const updateThumbs = () => {
+    thumbButtons.forEach((button, i) => {
+      if (i === index) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
+    const button = thumbButtons[index];
+    if (button && dialog.open) {
+      const b = button.getBoundingClientRect(), s = strip.getBoundingClientRect();
+      if (b.left < s.left || b.right > s.right) strip.scrollTo({left:strip.scrollLeft + b.left - s.left - (s.width - b.width) / 2,behavior:reducedMotion() ? "auto" : "smooth"});
+    }
+  };
+  const render = (direction = 0) => {
     const source = active[index];
     if (!source) return;
     image.alt = source.alt || "Изображение";
@@ -94,12 +128,30 @@
     previous.hidden = next.hidden = active.length < 2;
     previous.disabled = index === 0;
     next.disabled = index === active.length - 1;
+    updateThumbs();
+    const updateId = ++sequence;
+    if (direction && dialog.open && !reducedMotion() && typeof image.animate === "function") {
+      const animate = () => {
+        if (sequence !== updateId || !dialog.open || closing) return;
+        image.getAnimations().forEach(animation => animation.cancel());
+        image.animate([{opacity:0.28, transform:"translateX(" + (direction > 0 ? 22 : -22) + "px) scale(.99)"},{opacity:1,transform:"translateX(0) scale(1)"}],{duration:270,easing:"cubic-bezier(.2,.65,.3,1)"});
+      };
+      if (image.complete) animate(); else image.addEventListener("load", animate, {once:true});
+    }
   };
-  const move = delta => {
-    const target = index + delta;
-    if (target < 0 || target >= active.length) return;
+  const select = target => {
+    if (closing || target < 0 || target >= active.length || target === index) return;
+    const direction = target - index;
     index = target;
-    render();
+    render(direction);
+  };
+  const move = delta => select(index + delta);
+  const dismiss = () => {
+    if (!dialog.open || closing) return;
+    if (reducedMotion()) { dialog.close(); return; }
+    closing = true;
+    dialog.classList.add("hg-lightbox-closing");
+    setTimeout(() => { if (dialog.open) dialog.close(); }, 150);
   };
   const open = (source, group, element) => {
     if (dialog.open) return;
@@ -108,8 +160,10 @@
     index = active.indexOf(source);
     if (index < 0) return;
     trigger = element;
+    buildThumbs();
     render();
     dialog.showModal();
+    updateThumbs();
     document.body.classList.add("hg-lightbox-open");
     close.focus({preventScroll:true});
   };
@@ -135,11 +189,12 @@
       });
     }
   }
-  close.addEventListener("click", () => dialog.close());
+  close.addEventListener("click", dismiss);
+  dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
   previous.addEventListener("click", () => move(-1));
   next.addEventListener("click", () => move(1));
   dialog.addEventListener("click", event => {
-    if (event.target === dialog || event.target === stage) dialog.close();
+    if (event.target === dialog || event.target === stage) dismiss();
   });
   dialog.addEventListener("keydown", event => {
     if (event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
@@ -159,7 +214,12 @@
   stage.addEventListener("touchcancel", () => { touch = null; }, {passive:true});
   dialog.addEventListener("close", () => {
     document.body.classList.remove("hg-lightbox-open");
+    dialog.classList.remove("hg-lightbox-closing");
+    closing = false;
+    sequence++;
     image.removeAttribute("src");
+    track.replaceChildren();
+    thumbButtons = [];
     active = [];
     touch = null;
     if (trigger && trigger.isConnected) trigger.focus({preventScroll:true});
