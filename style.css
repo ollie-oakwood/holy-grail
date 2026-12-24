@@ -441,3 +441,7 @@ body.hg-lightbox-open{overflow:hidden}
 
 /* Category labels match the forum's warm paper tone. */
 .archive-grid .archive-group h2{color:#ebe2d8}
+
+/* A quiet relocation announcement beneath the caravan. */
+.hg-move-notice{position:absolute;left:calc(50% + 62px);bottom:21px;width:138px;margin:0;z-index:2;color:#78675b;font:400 10px/1.35 var(--font);text-align:left}
+@media(max-width:768px){.hg-move-notice{position:relative;left:auto;bottom:auto;width:min(100%,360px);margin:7px auto 10px;padding:0 12px;font-size:12px;line-height:1.45;text-align:center}}
