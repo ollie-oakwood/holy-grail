@@ -450,7 +450,7 @@ body.hg-lightbox-open{overflow:hidden}
 .forum-info details.hg-section-topics{margin:10px 0 0;padding:0;border:1px dotted #b8a797;border-radius:12px;background:transparent;overflow:hidden}
 .hg-section-topics>summary{display:flex;align-items:center;gap:7px;list-style:none;padding:6px 12px;border:0;border-radius:11px;color:#78675b;background:rgba(255,255,255,.09);cursor:pointer;font:500 11px/1.35 var(--font);width:100%;transition:color .18s ease,background .18s ease}
 .hg-section-topics>summary::-webkit-details-marker{display:none}
-.hg-section-topics>summary::after{content:"";width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid currentColor;transition:transform .28s ease}
+.hg-section-topics>summary::after{content:"";margin-inline-start:auto;width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid currentColor;transition:transform .28s ease}
 .hg-section-topics[open]>summary::after{transform:rotate(180deg)}
 .hg-section-topics>summary:hover{color:var(--accent);background:rgba(255,255,255,.17)}
 .hg-section-topics>summary:focus-visible{outline-offset:-3px}
