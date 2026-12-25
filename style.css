@@ -604,7 +604,7 @@ body.hg-lightbox-open{overflow:hidden}
 @media(max-width:768px){.hg-post-layout .post-paper:not(.hg-nav-frame){padding:7px 5px}}
 
 /* Lighten archive surfaces without changing the original header or background artwork. */
-main.wrap:not(.hg-embed-wrap){--forum:#ebe2d8;--card:#f2e9e0;background:var(--forum);border:1px solid #d2bda8;box-shadow:none}
+main.wrap:not(.hg-embed-wrap){--forum:#ebe2d8;--card:#f2e9e0;background:transparent;border:1px solid #d2bda8;box-shadow:none}
 main.wrap:not(.hg-embed-wrap) .card,main.wrap:not(.hg-embed-wrap) .archive-group.card{background:var(--card)}
 main.wrap:not(.hg-embed-wrap) .hg-post-layout{background:#f7f0e9}
 main.wrap:not(.hg-embed-wrap) .hg-search-result{background:var(--card)}
