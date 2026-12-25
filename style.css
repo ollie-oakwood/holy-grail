@@ -719,3 +719,6 @@ main.wrap:not(.hg-embed-wrap) .hg-search-result:hover{background:var(--hg-tone-f
 
 /* Match the archive's restrained dotted edging on the game's own backing. */
 .hg-baymini-host{outline:1px dotted rgba(154,140,126,.36);outline-offset:-1px}
+
+/* White code surfaces for legibility in technical publications. */
+.hg-post-layout .post-body-content pre,.article pre{background:#fff}
