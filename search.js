@@ -27,8 +27,9 @@
       const body=a[2].slice(header.length);
       const author=clean(/<span\b[^>]*class=["'][^"']*\bpost-author-name\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/i.exec(header)?.[1]);
       const date=/<time\b[^>]*\bdatetime=["']([^"']+)["']/i.exec(header)?.[1]||"";
+      const safeExcerpt=decode(/\bdata-safe-excerpt=["']([^"']*)["']/i.exec(a[1])?.[1]||"");
       const text=clean(body);
-      posts.push({id,title,section,author,date,text,url:url+"#"+id});
+      posts.push({id,title,section,author,date,text,safeExcerpt,url:url+"#"+id});
     }
     if(!posts.length)throw Error("Нет публикаций");
     return {title,section,url,posts};
@@ -165,7 +166,7 @@
     info.textContent=details.join(" · ");
     const heading=el("h3");heading.append(titleLink(topicOnly?item.title:item.title+" · #"+item.id.slice(5),item.url,terms));
     article.append(info,heading);
-    if(!topicOnly){const p=el("p","hg-search-excerpt");highlight(p,excerpt(item.text,terms),terms);article.append(p);}
+    if(!topicOnly){const p=el("p","hg-search-excerpt");highlight(p,item.safeExcerpt||excerpt(item.text,terms),terms);article.append(p);}
     return article;
   }
   function render(reset=true){

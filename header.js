@@ -71,7 +71,7 @@
   // A gallery belongs to exactly one article, regardless of the topic page.
   if (typeof HTMLDialogElement === "undefined" || typeof HTMLDialogElement.prototype.showModal !== "function") return;
   const posts = [...document.querySelectorAll("article.forum-post")];
-  const groups = posts.map(post => [...post.querySelectorAll(".post-body-content img")]);
+  const groups = posts.map(post => [...post.querySelectorAll(".post-body-content img:not([data-no-lightbox])")]);
   if (!groups.some(group => group.length)) return;
   const dialog = document.createElement("dialog");
   dialog.className = "hg-lightbox";
