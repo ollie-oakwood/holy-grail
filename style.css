@@ -616,10 +616,3 @@ main.wrap:not(.hg-embed-wrap) .hg-search-result:hover{background:#f7f0e9}
  .hg-post-layout .post-split-image{width:100%;max-width:285px;justify-self:center}
  .hg-post-layout .post-body-content .image-link>img{max-width:min(100%,560px);height:auto;margin-left:auto;margin-right:auto}
 }
-
-/* Reversible experiment: the menu's brown behind the pale archive cards. */
-main.wrap:not(.hg-embed-wrap){background:#d5b9a3;border:1px solid #d2bda8;box-shadow:none}
-main.wrap:not(.hg-embed-wrap)>h1,main.wrap:not(.hg-embed-wrap)>.small,main.wrap:not(.hg-embed-wrap)>.breadcrumbs,main.wrap:not(.hg-embed-wrap)>.breadcrumbs a{color:#f5eee6}
-main.wrap.hg-search-wrap .hg-search-panel>h1,main.wrap.hg-search-wrap .hg-search-intro,main.wrap.hg-search-wrap .hg-search-hint,main.wrap.hg-search-wrap .hg-search-status,main.wrap.hg-search-wrap .hg-search-result-group,main.wrap.hg-search-wrap .hg-search-secondary{color:#f5eee6}
-main.wrap.hg-search-wrap .hg-search-control{background:#f2e9e0}
-main.wrap.hg-search-wrap .hg-search-secondary:hover{background:#614636}
