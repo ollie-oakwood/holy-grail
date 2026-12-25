@@ -609,3 +609,10 @@ main.wrap:not(.hg-embed-wrap) .card,main.wrap:not(.hg-embed-wrap) .archive-group
 main.wrap:not(.hg-embed-wrap) .hg-post-layout{background:#f7f0e9}
 main.wrap:not(.hg-embed-wrap) .hg-search-result{background:var(--card)}
 main.wrap:not(.hg-embed-wrap) .hg-search-result:hover{background:#f7f0e9}
+
+/* Restore the compact desktop photo compositions after removing the author column. */
+@media (min-width:769px){
+ .hg-post-layout .hg-aesth-single,.hg-post-layout .hg-aesth-grid{width:100%;max-width:560px;margin-left:auto;margin-right:auto}
+ .hg-post-layout .post-split-image{width:100%;max-width:285px;justify-self:center}
+ .hg-post-layout .post-body-content .image-link>img{max-width:min(100%,560px);height:auto;margin-left:auto;margin-right:auto}
+}
