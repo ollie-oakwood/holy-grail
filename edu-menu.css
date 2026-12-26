@@ -1,0 +1,9 @@
+/* The archive's compact top navigation, scoped to educational pages. */
+.hg-edu-menu-header{padding:0 8px}
+.hg-edu-menu-header .hg-topnav{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:22px;max-width:800px;min-height:32px;margin:0 auto;background:#4a2d1a;border-bottom:4px solid #c9bbaf;border-radius:0 0 10px 10px;padding:6px 12px;flex-wrap:wrap}
+.hg-edu-menu-header .hg-topnav a,.hg-edu-menu-header .hg-topnav .hg-mark-read{appearance:none;display:inline-block;background:transparent;border:0;padding:0;margin:0;font:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:#c9bbaf;font-weight:500;cursor:pointer;line-height:inherit;min-height:0;border-radius:0}
+.hg-edu-menu-header .hg-topnav a:hover,.hg-edu-menu-header .hg-topnav a:focus-visible,.hg-edu-menu-header .hg-topnav .hg-mark-read:hover,.hg-edu-menu-header .hg-topnav .hg-mark-read:focus-visible{color:#fff;background:transparent}
+.hg-edu-menu-header .hg-topnav .hg-mark-read:disabled{opacity:.65;cursor:wait}
+.hg-edu-menu-header .hg-topnav .hg-mark-read:focus-visible{outline:1px solid currentColor;outline-offset:3px;border-radius:2px}
+.hg-edu-menu-header .hg-topnav .hg-mobile-project{display:none}
+@media(max-width:768px){.hg-edu-menu-header .hg-topnav{gap:8px 14px;font-size:10px;min-height:32px}.hg-edu-menu-header .hg-topnav .hg-mobile-project{display:inline-block}}
