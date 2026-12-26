@@ -36,12 +36,14 @@ canvas.gesture-active{touch-action:none!important;cursor:grab}canvas.gesture-act
 .hg-loss-example{max-width:700px;margin:12px auto}
 @media(min-width:1000px){.hg-edu-intro{display:block}.hg-edu-intro .top{flex-direction:row;justify-content:space-between;align-items:flex-start;padding-bottom:4px}.hg-edu-intro .top p{max-width:750px}.hg-loss-example{padding:14px 16px}.hg-loss-example .token-row button{min-height:34px;font-size:17px}.hg-loss-tabs button{font-size:16px;min-height:50px}}
 @media(max-width:500px){.hg-loss-tabs{gap:4px;padding:4px;margin:12px 0}.hg-loss-tabs button{font-size:14px;padding:9px 4px;min-height:64px}}
+</style><style>
+.gf-panel{max-width:880px;margin:19px auto 15px;scroll-margin-top:12px}.gf-panel h3{font-size:24px}.gf-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:10px 0}.gf-controls button{font-size:12px;min-height:36px}.gf-route{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 9px;font-size:11px;background:#f5ede4;border:1px solid #e3d5c7;border-radius:10px;padding:6px;margin-bottom:9px;color:var(--muted)}.gf-route-blocks{display:inline-flex;gap:4px;align-items:center}.gf-route button{padding:4px 7px;min-height:30px;font-size:11px}.gf-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:center}.gf-graph{min-width:0;background:#f9f3eb;border:1px solid #e0d0c2;border-radius:12px;padding:6px 8px}.gf-graph svg{width:100%;height:auto;max-height:310px;display:block}.gf-wire{fill:none;stroke-linecap:round;opacity:.75;transition:opacity .25s;vector-effect:non-scaling-stroke}.gf-id{stroke:#558a7b}.gf-op{stroke:#a85756}.gf-wire.gf-future{opacity:.17}.gf-wire.gf-active{opacity:.97}.gf-pulse{fill:none;stroke:#fff7d9;stroke-width:2.1;stroke-linecap:round;stroke-dasharray:2 10;animation:gf-stream .65s linear infinite;pointer-events:none;vector-effect:non-scaling-stroke}.gf-pulse.gf-idle{display:none}@keyframes gf-stream{to{stroke-dashoffset:-24}}.gf-nodes rect{fill:#fcf8f1;stroke:#cdb6a5;stroke-width:1}.gf-nodes .gf-opnode{fill:#f2e4da;stroke:#ba9284}.gf-nodes .gf-sum{fill:#fff9f1;stroke:#a68573;stroke-width:1.2}.gf-nodes text{text-anchor:middle;fill:#46372e;font-family:system-ui,sans-serif}.gf-nlabel{font-size:10px;font-weight:750}.gf-value{font-size:9px;fill:#76665c!important;font-variant-numeric:tabular-nums}.gf-edge-label{font-size:10px;fill:#4f8073!important;font-weight:650}.gf-plus{font-size:15px;font-weight:800;fill:#781f23!important}.gf-legend{justify-content:center;margin:4px 0}.gf-note{min-width:0}.gf-note p{margin:7px 0}.gf-note #gf-event{font-size:14px;border-left:3px solid #bc9c87;padding:7px 10px;background:#f4ebdf;border-radius:0 8px 8px 0;min-height:65px}.gf-jump{text-align:center;font-size:12px;margin:0 auto 10px}.gf-jump a{display:inline-block;padding:5px 9px} @media(max-width:650px){.gf-layout{grid-template-columns:1fr;gap:5px}.gf-panel h3{font-size:21px}.gf-graph svg{max-height:300px}.gf-controls{gap:5px}.gf-controls button{padding:5px 8px;min-height:35px}.gf-note #gf-event{min-height:0;font-size:13px}.gf-route{gap:3px}.gf-route button{min-height:30px}.gf-legend{font-size:10px}}@media(prefers-reduced-motion:reduce){.gf-pulse{animation:none}}
 </style></head><body><main><nav aria-label="Учебные пособия" style="display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;font-size:14px"><a href="../">Holy Grail in silico</a><a href="../forums/architecture.html">Обучение</a><a href="trainer.html">Атлас инференса</a><a href="transformer.html">Схема трансформера</a></nav>
 <div class="hg-edu-intro">
 <header class="top"><div><div class="eyebrow">Holy Grail in Silico</div><h1>От предсказания к loss</h1><p class="muted">Посмотрим, как ошибка возникает на выходе трансформера и как из неё получается направление изменения весов. Используем ту же обученную GPT-nano с классическим MLP и GELU.</p></div><span class="badge">Реальные вычисления · прототип</span></header>
 
 </div>
-<nav class="view-tabs hg-loss-tabs" aria-label="Разделы пособия"><button id="tabBasin" aria-pressed="true">Локальные минимумы</button><button id="tabLoss" aria-pressed="false">Как возникает потеря</button><button id="tabDescent" aria-pressed="false">Поверхность и шаг спуска</button></nav><section class="panel hg-loss-example hide" id="trainingExample"><div class="row"><h3>Учебный пример</h3><div class="toolbar"><button id="presetA" aria-pressed="true">Вход A</button><button id="presetB" aria-pressed="false">Вход B</button></div></div><p class="small muted">Модель училась сортировать шесть букв. Нажми на букву, чтобы изменить вход. Правильная последовательность вычисляется сортировкой.</p><div class="token-row" id="inputTokens"></div><div class="row"><span class="label">Выходная матрица LM head</span><div class="toolbar"><button id="headZero" aria-pressed="true">Обнулённая для примера</button><button id="headTrained" aria-pressed="false">Обученная</button></div></div><p class="hint" id="headNote"></p>
+<nav class="view-tabs hg-loss-tabs" aria-label="Разделы пособия"><button id="tabBasin" aria-pressed="true">Локальные минимумы</button><button id="tabLoss" aria-pressed="false">Как возникает потеря</button><button id="tabDescent" aria-pressed="false">Поверхность и шаг спуска</button></nav><p class="gf-jump"><a href="#gradient-flow">Как текут градиенты ↓</a></p><section class="panel hg-loss-example hide" id="trainingExample"><div class="row"><h3>Учебный пример</h3><div class="toolbar"><button id="presetA" aria-pressed="true">Вход A</button><button id="presetB" aria-pressed="false">Вход B</button></div></div><p class="small muted">Модель училась сортировать шесть букв. Нажми на букву, чтобы изменить вход. Правильная последовательность вычисляется сортировкой.</p><div class="token-row" id="inputTokens"></div><div class="row"><span class="label">Выходная матрица LM head</span><div class="toolbar"><button id="headZero" aria-pressed="true">Обнулённая для примера</button><button id="headTrained" aria-pressed="false">Обученная</button></div></div><p class="hint" id="headNote"></p>
 <div class="training-table" id="trainGrid" aria-label="Вход, цель и позиции для функции потерь"></div><p class="small muted">Зелёные ячейки входа — известная часть правильного ответа (teacher forcing). Первые пять позиций исключены из loss; выбрать можно позиции 5–10, где предсказываются шесть отсортированных букв.</p></section>
 <div id="lossView" class="cards hide"><section class="panel scene-panel"><div class="pad"><div class="row"><h2>Три оценки, один правильный ответ</h2><span class="badge" id="posBadge"></span></div><p class="muted">LM head даёт три логита. Softmax переводит их в вероятности, а функция потерь берёт вероятность правильной буквы.</p></div>
 <div class="scene"><canvas id="flowCanvas" aria-label="3D-схема логитов, вероятностей, цели и loss"></canvas><div class="scene-controls"><button id="flowPlay" aria-pressed="false">Показать путь</button><button id="flowMinus">−</button><button id="flowPlus">+</button><button id="flowPan" aria-pressed="false">Перемещать</button><button id="flowReset">Ракурс</button><button id="flowGestures" aria-pressed="true">Жесты: вкл.</button></div></div><div class="pad"><div class="legend"><span><i class="swatch" style="background:#4f8c7e"></i>Правильный токен</span><span><i class="swatch" style="background:#b28d77"></i>Остальные кандидаты</span><span><i class="swatch" style="background:#b36558"></i>Loss</span></div><p class="small muted">Высота столбцов логитов и loss масштабируется отдельно от вероятностей. Числа рядом с ними — реальные значения.</p></div></section>
@@ -60,6 +62,53 @@ canvas.gesture-active{touch-action:none!important;cursor:grab}canvas.gesture-act
 <div class="b-results" id="basinResults"></div>
 <p class="hint">Градиент указывает направление наиболее быстрого роста функции, отрицательный градиент — локально наиболее быстрого снижения. Даже если шарик сошёл в минимум, этот минимум может быть локальным. Анимация соединяет вычисленные шаги, а не симулирует физическое падение.</p>
 <details><summary>Функция и её градиент</summary><p class="number small">f(u) = 0,02(u+2)²(u−0,25)²(u−2,1)² + 0,022(u+2)²<br>g(u) = 0,65 sin(1,3u)<br>C(u,v) = f(u) + 0,34(v−g(u))²<br>∂C/∂u = f′(u) − 0,68(v−g(u))g′(u)<br>∂C/∂v = 0,68(v−g(u))</p><p class="small">Оба слагаемых C неотрицательны, и ноль достигается при u=−2, v=g(−2). Поэтому глобальный минимум известен точно. Остальные минимумы вычислены из корней f′.</p></details>
+</section>
+
+<section class="panel gf-panel" id="gradient-flow" aria-labelledby="gf-title">
+ <div class="row"><h3 id="gf-title">Как текут градиенты</h3><span class="badge">Обратное распространение</span></div>
+ <p class="small">После вычисления loss модель проходит по графу вычислений в обратном порядке. Посмотрим, как градиент разделяется между остаточной связью и преобразованием внутри GPT-блока, а затем складывается с другим вкладом.</p>
+ <div class="gf-controls">
+  <div class="toolbar" aria-label="Учебная последовательность"><button data-gf-example="0" aria-pressed="true">Вход A</button><button data-gf-example="1" aria-pressed="false">Вход B</button></div>
+  <div class="toolbar"><button id="gf-play" class="primary" aria-pressed="false">Запустить поток</button><button id="gf-step">Шаг</button><button id="gf-reset">Сбросить</button></div>
+ </div>
+ <div class="gf-route" aria-label="Обратный порядок вычислений">
+  <span>Loss → LM head → LayerNorm</span>
+  <span class="gf-route-blocks"><button data-gf-block="2" aria-pressed="true">Блок 2</button> → <button data-gf-block="1" aria-pressed="false">Блок 1</button> → <button data-gf-block="0" aria-pressed="false">Блок 0</button></span>
+  <span>→ Эмбеддинги</span>
+ </div>
+ <div class="gf-layout">
+  <div class="gf-graph">
+   <svg id="gf-diagram" viewBox="0 0 340 278" role="img" aria-label="Обратные градиенты в GPT-блоке: разветвления через MLP и Attention с остаточными связями">
+    <defs><marker id="gf-arrow-id" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#558a7b"/></marker><marker id="gf-arrow-op" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#a85756"/></marker></defs>
+    <g class="gf-wires">
+     <path id="gf-p0" data-key="out" data-phase="0" class="gf-wire gf-id" d="M170 37 C170 49 51 41 51 79 S145 107 170 122" marker-end="url(#gf-arrow-id)"/>
+     <path id="gf-p1" data-key="out" data-phase="0" class="gf-wire gf-op" d="M170 37 Q170 48 258 49 L258 66" marker-end="url(#gf-arrow-op)"/>
+     <path id="gf-p2" data-key="mlp" data-phase="1" class="gf-wire gf-op" d="M258 94 L258 104 Q258 115 170 122" marker-end="url(#gf-arrow-op)"/>
+     <path id="gf-p3" data-key="mid" data-phase="2" class="gf-wire gf-id" d="M170 149 C170 161 51 153 51 191 S145 219 170 234" marker-end="url(#gf-arrow-id)"/>
+     <path id="gf-p4" data-key="mid" data-phase="2" class="gf-wire gf-op" d="M170 149 Q170 160 258 161 L258 178" marker-end="url(#gf-arrow-op)"/>
+     <path id="gf-p5" data-key="attn" data-phase="3" class="gf-wire gf-op" d="M258 206 L258 216 Q258 227 170 234" marker-end="url(#gf-arrow-op)"/>
+    </g>
+    <g id="gf-pulses" aria-hidden="true"></g>
+    <g class="gf-nodes">
+     <rect x="106" y="7" width="128" height="30" rx="9"/><text x="170" y="19" class="gf-nlabel">∂L / ∂x_out</text><text x="170" y="31" id="gf-out-val" class="gf-value"/>
+     <rect x="207" y="66" width="102" height="28" rx="8" class="gf-opnode"/><text x="258" y="78" class="gf-nlabel">MLP + LN₂</text><text x="258" y="89" class="gf-value">обратный ход</text>
+     <circle cx="170" cy="123" r="10" class="gf-sum"/><text x="170" y="127" class="gf-plus">+</text><text x="170" y="144" id="gf-mid-val" class="gf-value"/>
+     <rect x="207" y="178" width="102" height="28" rx="8" class="gf-opnode"/><text x="258" y="190" class="gf-nlabel">Attention + LN₁</text><text x="258" y="201" class="gf-value">обратный ход</text>
+     <circle cx="170" cy="235" r="10" class="gf-sum"/><text x="170" y="239" class="gf-plus">+</text>
+     <rect x="106" y="248" width="128" height="27" rx="9"/><text x="170" y="259" class="gf-nlabel">∂L / ∂x_in</text><text x="170" y="270" id="gf-in-val" class="gf-value"/>
+     <text x="51" y="68" class="gf-edge-label">residual</text><text x="51" y="94" id="gf-res1" class="gf-value"/><text x="283" y="114" id="gf-mlp-val" class="gf-value"/>
+     <text x="51" y="180" class="gf-edge-label">residual</text><text x="51" y="206" id="gf-res2" class="gf-value"/><text x="283" y="226" id="gf-attn-val" class="gf-value"/>
+    </g>
+   </svg>
+   <div class="legend gf-legend"><span><i class="swatch" style="background:#558a7b"></i>Остаточная связь</span><span><i class="swatch" style="background:#a85756"></i>Через преобразование</span></div>
+  </div>
+  <div class="gf-note">
+   <div class="small muted" id="gf-context"></div>
+   <p id="gf-event" aria-live="polite"></p>
+   <p class="small muted">Толщина дорожки отражает относительную величину нормы градиента ‖∂L/∂x‖₂; рядом указаны вычисленные значения. В точке «+» складываются сами тензоры, поэтому их нормы не обязаны складываться.</p>
+   <details><summary>Как получены значения</summary><p class="small">Два фиксированных примера сортировки, исходные обученные веса minGPT, cross-entropy по шести целевым токенам, режим без dropout. Рассчитан полный обратный проход через все три блока; нормы по всем позициям и компонентам. Скорость импульсов условная. В этом примере градиенты могут возрастать при движении к ранним слоям; в других сетях они могут уменьшаться. Остаточная связь передаёт прямой вклад.</p></details>
+  </div>
+ </div>
 </section>
 
 <section class="panel footer"><h3>О модели</h3><p>Реальные веса minGPT/nano-GPT (задача сортировки, 3 блока, 3 головы, ширина 48). Источники: <a href="https://github.com/karpathy/minGPT/blob/master/demo.ipynb">SortDataset — minGPT</a>, <a href="https://github.com/karpathy/minGPT/blob/master/mingpt/model.py">модель и cross-entropy</a>, <a href="https://github.com/bbycroft/llm-viz/blob/9da93742382f1bf36c020c38a1ace454e82c4490/public/gpt-nano-sort-model.json">checkpoint Brendan Bycroft</a>.</p><p><a href="transformer.html#inference">Предыдущее пособие: прямой проход</a></p><details><summary>Лицензия MIT</summary><pre>MIT License
@@ -757,4 +806,39 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&bRun)bPaus
 bBalls=bStarts.map(bMakeBall);
 
 try{init();switchMode(location.hash==="#loss"?"loss":location.hash==="#descent"?"descent":"basin")}catch(e){$('err').textContent=e.message;console.error(e)}
+</script><script type="application/json" id="gf-data">[{"input":"AACBAB","target":"AAABBC","loss":4.813598933619886e-05,"logits":3.2787091624762434e-05,"head":3.698967196292539e-05,"blocks":[{"out":0.00025014350350215347,"mlp":0.0003900044285570645,"mid":0.0005536157470227076,"attn":0.0006765093003806941,"inp":0.0010443259954564792,"mlpCos":0.4705715578386105,"attnCos":0.4358327327339621},{"out":0.00011269264557190926,"mlp":0.0001389709074846832,"mid":0.00021789356248508134,"attn":6.222550818008003e-05,"inp":0.00025014350350215347,"mlpCos":0.4937443281915463,"attnCos":0.4138408650452033},{"out":7.74307619518212e-05,"mlp":5.381101234781962e-05,"mid":0.00010982809402514933,"attn":2.5944200943224456e-05,"inp":0.00011269264557190926,"mlpCos":0.38053103477192385,"attnCos":-0.006260863160574815}],"embedding":0.0010443259954564792},{"input":"BACBCC","target":"ABBCCC","loss":5.470819420412698e-05,"logits":3.519498033239194e-05,"head":3.952479960648226e-05,"blocks":[{"out":0.0002722737005436546,"mlp":0.0005041168667779825,"mid":0.0006570619851839436,"attn":0.0005886056663224578,"inp":0.0011003963844061688,"mlpCos":0.37689550434053937,"attnCos":0.559385473817055},{"out":0.0001487592931094476,"mlp":0.00010440534337739846,"mid":0.00022734961299200775,"attn":7.262059705661096e-05,"inp":0.0002722737005436546,"mlpCos":0.6006607775391415,"attnCos":0.520021051805192},{"out":8.297099137216984e-05,"mlp":7.12456410703271e-05,"mid":0.0001380770893404613,"attn":3.228071562507153e-05,"inp":0.0001487592931094476,"mlpCos":0.6009786352618305,"attnCos":0.2268226375490452}],"embedding":0.0011003963844061688}]</script><script>
+(()=>{
+ const examples=JSON.parse(document.getElementById('gf-data').textContent),$=id=>document.getElementById(id),wires=[...document.querySelectorAll('.gf-wire')],ns='http://www.w3.org/2000/svg';
+ let e=0,b=2,phase=-1,playing=false,timer=null;
+ const pulses=wires.map((w,i)=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',w.getAttribute('d'));p.setAttribute('class','gf-pulse gf-idle');p.style.animationDelay=(-i*.13)+'s';$('gf-pulses').append(p);return p});
+ const fmt=x=>x.toExponential(3).replace('.',',').replace('e-','·10⁻').replace(/⁻([0-9]+)/,(_,n)=>'⁻'+[...n].map(v=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+v]).join(''));
+ function draw(){
+  const example=examples[e],v=example.blocks[b],max=Math.max(...example.blocks.flatMap(z=>[z.out,z.mid,z.inp,z.mlp,z.attn]));
+  for(const [id,k] of [['gf-out-val','out'],['gf-mid-val','mid'],['gf-in-val','inp'],['gf-res1','out'],['gf-mlp-val','mlp'],['gf-res2','mid'],['gf-attn-val','attn']])$(id).textContent=fmt(v[k]);
+  wires.forEach((w,i)=>{const p=+w.dataset.phase;w.style.strokeWidth=1.2+6*Math.sqrt(v[w.dataset.key]/max);w.classList.toggle('gf-future',phase>=0&&p>phase);w.classList.toggle('gf-active',p===phase);pulses[i].classList.toggle('gf-idle',!playing||p!==phase)});
+  document.querySelectorAll('[data-gf-example]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.gfExample===e));
+  document.querySelectorAll('[data-gf-block]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.gfBlock===b));
+  $('gf-play').textContent=playing?'Пауза':'Запустить поток';$('gf-play').setAttribute('aria-pressed',playing);
+  $('gf-context').textContent=example.input+' → '+example.target+' · Loss '+fmt(example.loss)+' · блок '+b+' из 0–2';
+  $('gf-event').textContent=[
+   'Градиент на выходе блока поступает из следующего блока (или финальной нормализации для блока 2).',
+   'Операция сложения раздаёт одинаковый входящий градиент двум веткам: остаточной связи и MLP.',
+   'MLP и LayerNorm₂ преобразуют свой вклад по правилу цепочки. В точке «+» он складывается с прямым остаточным вкладом.',
+   'Теперь градиент снова распределяется по двум веткам: напрямую и через Attention.',
+   'После обратного прохода через Attention и LayerNorm₁ оба вклада складываются. Итог передаётся предыдущему блоку.'
+  ][phase+1] || 'Градиенты вернулись к входным эмбеддингам.';
+ }
+ function stop(){playing=false;clearTimeout(timer);timer=null;draw()}
+ function next(){
+  if(phase<3){phase++}else if(b>0){b--;phase=0}else{phase=4;stop();return false}
+  draw();return true;
+ }
+ function schedule(){clearTimeout(timer);timer=setTimeout(()=>{if(playing&&next())schedule()},1550)}
+ $('gf-play').onclick=()=>{if(playing){stop();return}if(phase===4){b=2;phase=-1}playing=true;if(phase<0)next();draw();schedule()};
+ $('gf-step').onclick=()=>{stop();if(phase===4){b=2;phase=-1}next()};
+ $('gf-reset').onclick=()=>{b=2;phase=-1;stop()};
+ document.querySelectorAll('[data-gf-example]').forEach(x=>x.onclick=()=>{e=+x.dataset.gfExample;b=2;phase=-1;stop()});
+ document.querySelectorAll('[data-gf-block]').forEach(x=>x.onclick=()=>{b=+x.dataset.gfBlock;phase=-1;stop()});
+ draw();
+})();
 </script></body></html>
