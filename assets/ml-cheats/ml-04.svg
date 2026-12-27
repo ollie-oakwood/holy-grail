@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="532.8pt" height="313.2pt" viewBox="0 0 532.8 313.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 313.2 
+L 532.8 313.2 
+L 532.8 0 
+L 0 0 
+z
+" style="fill: #faf5ec"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 70.9956 144.4635 
+L 135.7308 144.4635 
+Q 145.3212 144.4635 145.3212 140.83038 
+L 145.3212 125.38962 
+Q 145.3212 121.7565 135.7308 121.7565 
+L 70.9956 121.7565 
+Q 61.4052 121.7565 61.4052 125.38962 
+L 61.4052 140.83038 
+Q 61.4052 144.4635 70.9956 144.4635 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #eee4d7; stroke: #d8cfc0; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 70.9956 171.7119 
+L 135.7308 171.7119 
+Q 145.3212 171.7119 145.3212 168.07878 
+L 145.3212 152.63802 
+Q 145.3212 149.0049 135.7308 149.0049 
+L 70.9956 149.0049 
+Q 61.4052 149.0049 61.4052 152.63802 
+L 61.4052 168.07878 
+Q 61.4052 171.7119 70.9956 171.7119 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #eee4d7; stroke: #d8cfc0; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 70.9956 198.9603 
+L 135.7308 198.9603 
+Q 145.3212 198.9603 145.3212 195.32718 
+L 145.3212 179.88642 
+Q 145.3212 176.2533 135.7308 176.2533 
+L 70.9956 176.2533 
+Q 61.4052 176.2533 61.4052 179.88642 
+L 61.4052 195.32718 
+Q 61.4052 198.9603 70.9956 198.9603 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #dce8df; stroke: #487c72; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 70.9956 226.2087 
+L 135.7308 226.2087 
+Q 145.3212 226.2087 145.3212 222.57558 
+L 145.3212 207.13482 
+Q 145.3212 203.5017 135.7308 203.5017 
+L 70.9956 203.5017 
+Q 61.4052 203.5017 61.4052 207.13482 
+L 61.4052 222.57558 
+Q 61.4052 226.2087 70.9956 226.2087 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #dce8df; stroke: #487c72; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 219.6468 144.4635 
+L 284.382 144.4635 
+Q 293.9724 144.4635 293.9724 140.83038 
+L 293.9724 125.38962 
+Q 293.9724 121.7565 284.382 121.7565 
+L 219.6468 121.7565 
+Q 210.0564 121.7565 210.0564 125.38962 
+L 210.0564 140.83038 
+Q 210.0564 144.4635 219.6468 144.4635 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #dce8df; stroke: #487c72; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 219.6468 171.7119 
+L 284.382 171.7119 
+Q 293.9724 171.7119 293.9724 168.07878 
+L 293.9724 152.63802 
+Q 293.9724 149.0049 284.382 149.0049 
+L 219.6468 149.0049 
+Q 210.0564 149.0049 210.0564 152.63802 
+L 210.0564 168.07878 
+Q 210.0564 171.7119 219.6468 171.7119 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #dce8df; stroke: #487c72; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 219.6468 198.9603 
+L 284.382 198.9603 
+Q 293.9724 198.9603 293.9724 195.32718 
+L 293.9724 179.88642 
+Q 293.9724 176.2533 284.382 176.2533 
+L 219.6468 176.2533 
+Q 210.0564 176.2533 210.0564 179.88642 
+L 210.0564 195.32718 
+Q 210.0564 198.9603 219.6468 198.9603 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #eee4d7; stroke: #d8cfc0; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 219.6468 226.2087 
+L 284.382 226.2087 
+Q 293.9724 226.2087 293.9724 222.57558 
+L 293.9724 207.13482 
+Q 293.9724 203.5017 284.382 203.5017 
+L 219.6468 203.5017 
+Q 210.0564 203.5017 210.0564 207.13482 
+L 210.0564 222.57558 
+Q 210.0564 226.2087 219.6468 226.2087 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #eee4d7; stroke: #d8cfc0; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 401.8644 144.4635 
+L 466.5996 144.4635 
+Q 476.19 144.4635 476.19 140.83038 
+L 476.19 125.38962 
+Q 476.19 121.7565 466.5996 121.7565 
+L 401.8644 121.7565 
+Q 392.274 121.7565 392.274 125.38962 
+L 392.274 140.83038 
+Q 392.274 144.4635 401.8644 144.4635 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #dce8df; stroke: #487c72; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 401.8644 171.7119 
+L 466.5996 171.7119 
+Q 476.19 171.7119 476.19 168.07878 
+L 476.19 152.63802 
+Q 476.19 149.0049 466.5996 149.0049 
+L 401.8644 149.0049 
+Q 392.274 149.0049 392.274 152.63802 
+L 392.274 168.07878 
+Q 392.274 171.7119 401.8644 171.7119 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #dce8df; stroke: #487c72; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 311.554312 142.1928 
+Q 340.724458 142.1928 368.441159 142.1928 
+" clip-path="url(#pceeec845dd)" style="fill: none; stroke: #487c72; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 363.641159 139.7928 
+L 368.441159 142.1928 
+L 363.641159 144.5928 
+z
+" clip-path="url(#pceeec845dd)" style="fill: #487c72; stroke: #487c72; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #3d3734" x="103.3632" y="105.53973" transform="rotate(-0 103.3632 105.53973)">Таблица A</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #82766c" x="103.3632" y="135.869375" transform="rotate(-0 103.3632 135.869375)">id = 1</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #82766c" x="103.3632" y="163.117775" transform="rotate(-0 103.3632 163.117775)">id = 2</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #487c72" x="103.3632" y="190.366175" transform="rotate(-0 103.3632 190.366175)">id = 3</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #487c72" x="103.3632" y="217.614575" transform="rotate(-0 103.3632 217.614575)">id = 4</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #3d3734" x="252.0144" y="105.53973" transform="rotate(-0 252.0144 105.53973)">Таблица B</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #487c72" x="252.0144" y="135.869375" transform="rotate(-0 252.0144 135.869375)">id = 3</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #487c72" x="252.0144" y="163.117775" transform="rotate(-0 252.0144 163.117775)">id = 4</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #82766c" x="252.0144" y="190.366175" transform="rotate(-0 252.0144 190.366175)">id = 5</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #82766c" x="252.0144" y="217.614575" transform="rotate(-0 252.0144 217.614575)">id = 6</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #3d3734" x="434.232" y="105.44598" transform="rotate(-0 434.232 105.44598)">Результат</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #487c72" x="434.232" y="135.869375" transform="rotate(-0 434.232 135.869375)">id = 3</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #487c72" x="434.232" y="163.117775" transform="rotate(-0 434.232 163.117775)">id = 4</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #487c72" x="343.1232" y="126.510638" transform="rotate(-0 343.1232 126.510638)">JOIN</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #487c72" x="204.0624" y="257.578895" transform="rotate(-0 204.0624 257.578895)">Совпадающие ключи: 3 и 4</text>
+   </g>
+  </g>
+  <g id="line2d_1">
+   <path d="M 23.976 77.3604 
+L 508.824 77.3604 
+" style="fill: none; stroke: #d8cfc0; stroke-width: 0.8; stroke-linecap: square"/>
+  </g>
+  <g id="text_16">
+   <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #487c72" x="23.976" y="25.630594" transform="rotate(-0 23.976 25.630594)">04 / ПОДГОТОВКА ДАННЫХ</text>
+  </g>
+  <g id="text_17">
+   <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #792e40" x="23.976" y="56.547" transform="rotate(-0 23.976 56.547)">Запросы к базам данных</text>
+  </g>
+  <g id="text_18">
+   <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #82766c" x="25.0416" y="70.418194" transform="rotate(-0 25.0416 70.418194)">INNER JOIN · совпадающие ключи</text>
+  </g>
+  <g id="text_19">
+   <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #82766c" x="23.976" y="297.964666" transform="rotate(-0 23.976 297.964666)">SELECT * FROM A INNER JOIN B ON A.id = B.id;</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pceeec845dd">
+   <rect x="26.64" y="87.696" width="479.52" height="181.656"/>
+  </clipPath>
+ </defs>
+</svg>
