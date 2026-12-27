@@ -18,6 +18,7 @@
 - [Эстетика процесса](topics/5.html) — `5.html`
 
 ### Архитектура и механика обучения
+- [Obsidian, графы связей и RAG](topics/54.html) — `54.html`
 - [Читшиты: Data Science и ML](topics/52.html) — `52.html`
 - [Вычислительная биология](topics/38.html) — `38.html`
 - [Основы кибербезопасности](topics/37.html) — `37.html`
