@@ -123,7 +123,7 @@
     const source = active[index];
     if (!source) return;
     image.alt = source.alt || "Изображение";
-    image.src = source.currentSrc || source.src;
+    image.src = source.dataset.fullSrc || source.currentSrc || source.src;
     count.textContent = (index + 1) + " / " + active.length;
     previous.hidden = next.hidden = active.length < 2;
     previous.disabled = index === 0;

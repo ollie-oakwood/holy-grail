@@ -40,6 +40,39 @@
     const postIds=[...ids].map(id=>Number(id.slice(5))).sort((a,b)=>a-b);
     return {title,count:articles.length,latest,maxPostId:postIds[postIds.length-1],postIds};
   }
+  // A small precomputed snapshot accelerates the archive without changing the local editor.
+  // Verify each snapshot entry against the public Git tree; changed or unavailable entries
+  // always use the existing same-origin HTML parser. No stale snapshot is authoritative.
+  const INDEX_TTL=20000;
+  let indexPromise=null,indexTime=0;
+  async function loadCompactIndex(root) {
+    if (location.origin!=="https://ollie-oakwood.github.io" || root.pathname!=="/holy-grail/") return null;
+    if(indexPromise && Date.now()-indexTime<INDEX_TTL)return indexPromise;
+    indexTime=Date.now();
+    indexPromise=(async()=>{
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);
+      try {
+        const [snapshotResponse,treeResponse]=await Promise.all([
+          fetch(new URL("archive-index.json",root),{cache:"no-cache",signal:controller.signal}),
+          fetch("https://api.github.com/repos/ollie-oakwood/holy-grail/git/trees/main?recursive=1",{cache:"no-cache",credentials:"omit",signal:controller.signal})
+        ]);
+        if(!snapshotResponse.ok||!treeResponse.ok)return null;
+        const [snapshot,tree]=await Promise.all([snapshotResponse.json(),treeResponse.json()]);
+        if(snapshot.version!==1||!snapshot.entries||tree.truncated||!Array.isArray(tree.tree))return null;
+        const hashes=new Map(tree.tree.filter(x=>x.type==="blob").map(x=>[x.path,x.sha]));
+        return {root,entries:snapshot.entries,hashes};
+      }catch{return null;}finally{clearTimeout(timer);}
+    })();
+    return indexPromise;
+  }
+  function compactEntry(index,url) {
+    if(!index)return null;
+    const target=new URL(url,index.root);
+    if(target.origin!==index.root.origin||!target.pathname.startsWith(index.root.pathname))return null;
+    const path=target.pathname.slice(index.root.pathname.length),entry=index.entries[path];
+    if(!entry||!entry.sha||index.hashes.get(path)!==entry.sha)return null;
+    return entry.value;
+  }
   const READ_PREFIX="hg.topic.read-id.";
   const LEGACY_READ_PREFIX="hg.topic.read.";
   const FRESH_WINDOW=7*86400000;
@@ -76,7 +109,7 @@
 
   // Read every currently published topic from the same sitemap as search.
   // Never mark an entire future date range: each topic uses its own highest post ID.
-  async function collectReadSnapshot(urls, readText) {
+  async function collectReadSnapshot(urls, readText, compact=null) {
     if (!urls.length) throw Error("Нет тем в списке");
     const result = new Map();
     let next=0;
@@ -84,7 +117,7 @@
       while(next<urls.length){
         const url=urls[next++],id=topicId(url);
         if(!id)throw Error("Некорректный адрес темы");
-        const meta=summarize(await readText(url));
+        const meta=compactEntry(compact,url)??summarize(await readText(url));
         result.set(id,meta.maxPostId);
       }
     }));
@@ -117,7 +150,7 @@
           const u=new URL(el.textContent.trim(),root);
           return u.origin===root.origin&&u.pathname.startsWith(root.pathname)&&/^topics\/\d+\.html$/.test(u.pathname.slice(root.pathname.length))?u.href:null;
         }).filter(Boolean))];
-        const snapshot=await collectReadSnapshot(urls,readText);
+        const snapshot=await collectReadSnapshot(urls,readText,await loadCompactIndex(root));
         markReadSnapshot(snapshot,localStorage);
         window.dispatchEvent(new Event("hg:read-all"));
         button.textContent="Всё прочитано ✓";
@@ -180,7 +213,7 @@
       footer.append(button("bottom"));post.append(footer);
     }
   }
-  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,forumTopicEntries,initialUnread,messageLabel,topicLabel,displayDate,collectReadSnapshot,markReadSnapshot,firstUnreadId,firstUnreadPost,postPermalink}; return; }
+  if (typeof module === "object" && module.exports) { module.exports={summarize,forumTopicLinks,forumTopicEntries,initialUnread,messageLabel,topicLabel,displayDate,collectReadSnapshot,markReadSnapshot,firstUnreadId,firstUnreadPost,postPermalink,compactEntry}; return; }
   if (typeof document === "undefined") return;
   setupMarkAll();
   const topicHeader = document.querySelector(".wrap.article > h1 + p.small");
@@ -219,21 +252,23 @@
   const TTL = 20000; // Short session cache avoids refetches while moving among sections.
   function stored(key) { try { const x=JSON.parse(sessionStorage.getItem("hg.meta.v3."+key)||"null"); return x && Date.now()-x.at<TTL ? x.value:null; } catch { return null; } }
   function save(key,value) { try {sessionStorage.setItem("hg.meta.v3."+key,JSON.stringify({at:Date.now(),value}));} catch {} }
-  let requests = new Map(), refreshing = false, lastRefresh=0;
+  const archiveRoot=new URL(".",document.currentScript.src);
+  let requests = new Map(), refreshing = false, lastRefresh=0, compact=null;
   const sectionMetadata=new Map(), rowMetadata=new Map();
   function topic(href,base) {
     const url=absolute(href,base);
     if (!/\/topics\/\d+\.html$/.test(new URL(url).pathname)) return Promise.reject(Error("Не адрес темы"));
     if (!requests.has(url)) {
-      const cached=stored(url);
-      requests.set(url,cached ? Promise.resolve(cached) : fetchText(url).then(html => {const result={...summarize(html),url};save(url,result);return result;}));
+      const cached=compactEntry(compact,url);
+      const fallback=stored(url);
+      requests.set(url,cached ? Promise.resolve({...cached,url}) : fallback ? Promise.resolve(fallback) : fetchText(url).then(html => {const result={...summarize(html),url};save(url,result);return result;}));
     }
     return requests.get(url);
   }
   async function forumEntries(url) {
     const key="forum-entries:"+url, saved=stored(key);
     if (saved) return saved;
-    const entries = forumTopicEntries(await fetchText(url)).map(t=>({url:absolute(t.href,url),title:t.title})).filter(t=>/\/topics\/\d+\.html$/.test(new URL(t.url).pathname)&&t.title);
+    const entries = (compactEntry(compact,url)??forumTopicEntries(await fetchText(url))).map(t=>({url:absolute(t.href,url),title:t.title})).filter(t=>/\/topics\/\d+\.html$/.test(new URL(t.url).pathname)&&t.title);
     const unique=[...new Map(entries.map(t=>[t.url,t])).values()];
     save(key,unique);return unique;
   }
@@ -364,7 +399,7 @@
   async function refresh() {
     if (refreshing) return;
     refreshing=true;requests=new Map();
-    try { if(rowList) await updateForum(); else await updateIndex(); }
+    try { compact=await loadCompactIndex(archiveRoot); if(rowList) await updateForum(); else await updateIndex(); }
     catch (error) { console.warn("Holy Grail: счётчики не обновились",error); }
     finally { refreshing=false;lastRefresh=Date.now(); }
   }
