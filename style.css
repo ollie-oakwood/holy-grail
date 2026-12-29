@@ -722,3 +722,32 @@ main.wrap:not(.hg-embed-wrap) .hg-search-result:hover{background:var(--hg-tone-f
 
 /* White code surfaces for legibility in technical publications. */
 .hg-post-layout .post-body-content pre,.article pre{background:#fff}
+
+/* Language selector, using the existing cream-and-burgundy palette. */
+.hg-lang-switch{--hg-lang-slot:36px;position:relative;display:grid;grid-template-columns:repeat(2,var(--hg-lang-slot));flex:none;align-items:center;width:calc(var(--hg-lang-slot)*2 + 6px);height:28px;padding:2px;border:1px dotted var(--hg-tone-b8a797,#b8a797);border-radius:999px;background:var(--hg-tone-245-238-230-p35,rgba(245,238,230,.35));isolation:isolate}
+.hg-lang-switch::before{content:"";position:absolute;inset:2px auto 2px 2px;width:var(--hg-lang-slot);border-radius:999px;background:var(--hg-tone-831d13,#831d13);z-index:-1;transition:transform .28s cubic-bezier(.22,.75,.22,1),background-color .2s}
+.hg-lang-switch[data-lang="en"]::before{transform:translateX(var(--hg-lang-slot))}
+.hg-tools .hg-lang-switch a{display:grid;place-items:center;width:var(--hg-lang-slot);height:22px;border-radius:999px;color:var(--hg-tone-614636,#614636);font:500 10px/1 var(--font);letter-spacing:.045em;text-decoration:none;transition:color .2s}
+.hg-tools .hg-lang-switch a[aria-current="page"]{color:#fff;font-weight:700}
+.hg-tools .hg-lang-switch a:hover,.hg-tools .hg-lang-switch a:focus-visible{transform:none}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .hg-lang-switch[data-lang="ru"]:has(a[lang="en"]:hover)::before{transform:translateX(var(--hg-lang-slot))}
+ .hg-lang-switch[data-lang="en"]:has(a[lang="ru"]:hover)::before{transform:translateX(0)}
+ .hg-tools .hg-lang-switch:has(a:not([aria-current]):hover) a[aria-current]{color:var(--hg-tone-614636,#614636)}
+ .hg-tools .hg-lang-switch a:not([aria-current]):hover{color:#fff}
+}
+@media(min-width:769px){.hg-tools>.hg-lang-switch{position:absolute;right:calc(100% + 9px);top:50%;transform:translateY(-50%)}}
+@media(max-width:768px){.hg-tools>.hg-lang-switch{--hg-lang-slot:38px;height:32px}.hg-tools .hg-lang-switch a{height:26px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.hg-lang-switch::before,.hg-tools .hg-lang-switch a{transition:none}}
+/* Keep the original logo artwork; localise only its caption as selectable text. */
+html[lang="en"] .hg-desktop-logo img{clip-path:inset(0 0 36.2% 0)}
+html[lang="en"] .hg-en-brand-caption{position:absolute;top:63.6%;left:4.2%;right:5.8%;display:block;text-align:left;color:var(--hg-tone-78675b,#78675b);font:400 9.7px/1.26 var(--font);pointer-events:none}
+html[lang="en"] .hg-en-brand-caption strong{display:block;color:var(--hg-tone-982a08,#982a08);font:700 10.1px/1.3 var(--font);margin-bottom:3px}
+html[lang="en"] .hg-desktop-logo,html[lang="en"] .hg-mobile-hero{text-decoration:none}
+html[lang="en"] .hg-mobile-hero{position:relative;container-type:inline-size}
+html[lang="en"] .hg-mobile-hero img{clip-path:polygon(0 0,100% 0,100% 100%,57.8% 100%,57.8% 54.5%,0 54.5%)}
+html[lang="en"] .hg-mobile-hero .hg-en-brand-caption{left:10%;right:auto;width:47%;top:55.5%;font-size:clamp(7px,2.04cqw,14px);line-height:1.28}
+html[lang="en"] .hg-mobile-hero .hg-en-brand-caption strong{font-size:clamp(7px,2.10cqw,14px);line-height:1.26;margin-bottom:2px}
+html[lang="en"] .hg-en-notice{margin:0 0 14px;padding:9px 13px;border:1px dotted var(--hg-tone-b8a797,#b8a797);border-radius:10px;font:400 12px/1.5 var(--font);color:var(--hg-tone-7b5c4a,#7b5c4a)}
+html[lang="en"] .hg-russian-link::after,html[lang="en"] .hg-lang-tag{content:"RU";display:inline-block;margin-left:.45em;padding:1px 5px;border:1px dotted var(--hg-tone-b8a797,#b8a797);border-radius:5px;font:500 8px/1.35 var(--font);color:var(--hg-tone-7b5c4a,#7b5c4a);vertical-align:.12em;text-decoration:none;white-space:nowrap}
+html[lang="en"] .hg-lang-tag{margin:0 .2em}

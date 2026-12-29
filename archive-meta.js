@@ -1,9 +1,11 @@
 
 /* Holy Grail: live, read-only archive metadata. Existing HTML is the source of truth. */
 (() => {
+  const english = typeof document !== "undefined" && document.documentElement.lang === "en";
+  const tr = (ru,en) => english ? en : ru;
   const plur = (n, forms) => n % 100 >= 11 && n % 100 <= 14 ? forms[2] : n % 10 === 1 ? forms[0] : n % 10 >= 2 && n % 10 <= 4 ? forms[1] : forms[2];
-  const messageLabel = n => plur(n, ["сообщение","сообщения","сообщений"]);
-  const topicLabel = n => plur(n, ["тема","темы","тем"]);
+  const messageLabel = n => english ? (n === 1 ? "post" : "posts") : plur(n, ["сообщение","сообщения","сообщений"]);
+  const topicLabel = n => english ? (n === 1 ? "topic" : "topics") : plur(n, ["тема","темы","тем"]);
   const textOnly = value => String(value || "").replace(/<[^>]*>/g,"").replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(m,k) => {
     const named = {amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" "};
     if (k[0] === "#") { const cp = k[1].toLowerCase() === "x" ? parseInt(k.slice(2),16) : parseInt(k.slice(1),10); return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m; }
@@ -77,6 +79,8 @@
   const LEGACY_READ_PREFIX="hg.topic.read.";
   const FRESH_WINDOW=7*86400000;
   const topicId=url=>String(url||"").match(/\/topics\/(\d+)\.html(?:[?#].*)?$/)?.[1];
+  function localTopicTitle(title,url) { return english ? (window.HG_EN_TOPICS?.[topicId(url)] || title) : title; }
+  function languageLink(link) { if(english){link.hreflang="ru"; link.classList.add("hg-russian-link");} }
   function readNumber(key) {
     try {const raw=localStorage.getItem(key);if(raw===null)return null;const n=Number(raw);return Number.isSafeInteger(n)&&n>=0?n:null;} catch {return null;}
   }
@@ -134,7 +138,7 @@
     if(!button)return;
     const root=new URL(".",document.currentScript.src);
     let timer;
-    const label="Всё прочитано";
+    const label=tr("Всё прочитано","Mark all as read");
     async function readText(url) {
       const response=await fetch(url,{cache:"no-cache",credentials:"same-origin"});
       if(!response.ok)throw Error("HTTP "+response.status);
@@ -142,7 +146,7 @@
     }
     button.addEventListener("click",async()=>{
       clearTimeout(timer);
-      button.disabled=true;button.textContent="Отмечаю…";button.setAttribute("aria-busy","true");
+      button.disabled=true;button.textContent=tr("Отмечаю…","Marking…");button.setAttribute("aria-busy","true");
       try {
         const xml=new DOMParser().parseFromString(await readText(new URL("sitemap.xml",root)),"application/xml");
         if(xml.querySelector("parsererror"))throw Error("Некорректная карта сайта");
@@ -153,12 +157,12 @@
         const snapshot=await collectReadSnapshot(urls,readText,await loadCompactIndex(root));
         markReadSnapshot(snapshot,localStorage);
         window.dispatchEvent(new Event("hg:read-all"));
-        button.textContent="Всё прочитано ✓";
+        button.textContent=tr("Всё прочитано ✓","All read ✓");
       } catch(error) {
         window.dispatchEvent(new Event("hg:read-all"));
         console.warn("Holy Grail: не удалось отметить все темы",error);
-        button.textContent="Повторить";
-        button.title="Не удалось отметить все темы. Попробуйте ещё раз.";
+        button.textContent=tr("Повторить","Try again");
+        button.title=tr("Не удалось отметить все темы. Попробуйте ещё раз.","Could not mark every topic. Please try again.");
       } finally {
         button.disabled=false;button.removeAttribute("aria-busy");
         timer=setTimeout(()=>{button.textContent=label;button.removeAttribute("title");},2500);
@@ -278,21 +282,21 @@
     let details=info.querySelector(".hg-section-topics");
     if (!details) {
       details=document.createElement("details");details.className="hg-section-topics";
-      const summary=document.createElement("summary");summary.textContent="Темы";details.append(summary);info.append(details);
+      const summary=document.createElement("summary");summary.textContent=tr("Темы","Topics");details.append(summary);info.append(details);
     }
     const list=document.createElement("ul");
     if (!entries.length) {
-      const row=document.createElement("li");row.className="hg-section-empty";row.textContent="Пока нет тем.";list.append(row);
+      const row=document.createElement("li");row.className="hg-section-empty";row.textContent=tr("Пока нет тем.","No topics yet.");list.append(row);
     }
     entries.forEach(entry=>{
       const row=document.createElement("li"), link=document.createElement("a");
-      link.href=entry.url;link.textContent=entry.title;row.append(link);list.append(row);
+      link.href=entry.url;link.textContent=localTopicTitle(entry.title,entry.url);languageLink(link);row.append(link);list.append(row);
     });
     const current=details.querySelector("ul");
     if (current) {
       // Preserve keyboard focus when a cached or refreshed list is unchanged.
       const currentLinks=[...current.querySelectorAll("li > a:not(.hg-unread-jump)")];
-      if (entries.length && currentLinks.length===entries.length && currentLinks.every((a,i)=>a.href===entries[i].url&&a.textContent===entries[i].title)) return;
+      if (entries.length && currentLinks.length===entries.length && currentLinks.every((a,i)=>a.href===entries[i].url&&a.textContent===localTopicTitle(entries[i].title,entries[i].url))) return;
       current.replaceWith(list);
     } else details.append(list);
   }
@@ -301,7 +305,7 @@
       const title=group.querySelector("h2");
       if(!title)return;
       let badge=title.querySelector(".hg-unread-badge");
-      if(!badge){badge=document.createElement("span");badge.className="hg-unread-badge";badge.textContent="Новые сообщения";badge.hidden=true;title.append(badge);}
+      if(!badge){badge=document.createElement("span");badge.className="hg-unread-badge";badge.textContent=tr("Новые сообщения","New posts");badge.hidden=true;title.append(badge);}
       badge.hidden=!group.querySelector(".forum-overview.hg-section-unread");
     });
   }
@@ -317,14 +321,14 @@
       row.classList.toggle("hg-topic-unread-row",isNew);
       let jump=row.querySelector(".hg-unread-jump");
       if(isNew){
-        a.setAttribute("aria-label",a.textContent.trim()+" — новые сообщения");
+        a.setAttribute("aria-label",a.textContent.trim()+tr(" — новые сообщения"," — new posts"));
         if(!jump){
           jump=document.createElement("a");jump.className="hg-unread-jump";
           row.append(jump);
         }
         jump.href=m.url+"#post-"+first;
-        jump.setAttribute("aria-label","Первое непрочитанное сообщение #"+first+" в теме «"+a.textContent.trim()+"»");
-        jump.title="К первому непрочитанному сообщению #"+first;
+        jump.setAttribute("aria-label",english ? "First unread post #"+first+" in "+a.textContent.trim() : "Первое непрочитанное сообщение #"+first+" в теме «"+a.textContent.trim()+"»");
+        jump.title=tr("К первому непрочитанному сообщению #","First unread post #")+first;
       }else{
         a.removeAttribute("aria-label");jump?.remove();
       }
@@ -334,7 +338,7 @@
     const summary=section.querySelector(".hg-section-topics summary");
     if(summary){
       let dot=summary.querySelector(".hg-section-new-dot");
-      if(!dot){dot=document.createElement("span");dot.className="hg-section-new-dot";dot.setAttribute("role","img");dot.setAttribute("aria-label","Есть новые сообщения");summary.append(dot);}
+      if(!dot){dot=document.createElement("span");dot.className="hg-section-new-dot";dot.setAttribute("role","img");dot.setAttribute("aria-label",tr("Есть новые сообщения","New posts available"));summary.append(dot);}
       dot.hidden=!hasUnread;
     }
   }
@@ -385,7 +389,7 @@
     setText(section.querySelector(".forum-count"),values.length+" "+topicLabel(values.length)+" · "+count+" "+messageLabel(count));
     const latest=newest(values);
     const link=section.querySelector(".forum-latest > a");
-    if (link && latest){link.href=postURL(latest);link.textContent=latest.title;}
+    if (link && latest){link.href=postURL(latest);link.textContent=localTopicTitle(latest.title,latest.url);languageLink(link);}
     return {topics:values.length,messages:count};
   }
   async function updateIndex() {
@@ -393,7 +397,7 @@
     if (results.every(r=>r.status==="fulfilled")) {
       const total=results.reduce((a,r)=>({topics:a.topics+r.value.topics,messages:a.messages+r.value.messages}),{topics:0,messages:0});
       const line=document.querySelector(".archive-intro .small");
-      if (line) line.textContent="Архив публичных публикаций с оригинального форума · "+total.topics+" "+topicLabel(total.topics)+" · "+total.messages+" "+messageLabel(total.messages)+".";
+      if (line) line.textContent=tr("Архив публичных публикаций с оригинального форума · ","Archive of public posts from the original forum · ")+total.topics+" "+topicLabel(total.topics)+" · "+total.messages+" "+messageLabel(total.messages)+".";
     }
   }
   async function refresh() {

@@ -21,13 +21,15 @@
 })();
 
 ;(() => {
+  const english = document.documentElement.lang === "en";
+  const tr = (ru,en) => english ? en : ru;
   document.querySelectorAll(".hg-radio").forEach(radio => {
     const panel = radio.querySelector(".hg-player");
     const audio = panel?.querySelector("audio");
     if (!audio || panel.classList.contains("hg-player-enhanced")) return;
     const controls = document.createElement("div");
     controls.className = "hg-radio-controls";
-    controls.innerHTML = '<div class="hg-radio-buttons"><button type="button" class="hg-radio-back" aria-label="Назад на 10 секунд" title="Назад на 10 секунд">‹</button><button type="button" class="hg-radio-play" aria-label="Воспроизвести" title="Воспроизвести"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3v18l15-9z"/></svg></button><button type="button" class="hg-radio-forward" aria-label="Вперёд на 10 секунд" title="Вперёд на 10 секунд">›</button></div><input class="hg-radio-progress" type="range" min="0" max="1000" value="0" step="1" aria-label="Позиция воспроизведения"><div class="hg-radio-volume-row"><span aria-hidden="true">♪</span><input class="hg-radio-volume" type="range" min="0" max="1" value="0.35" step="0.01" aria-label="Громкость"></div>';
+    controls.innerHTML = english ? '<div class="hg-radio-buttons"><button type="button" class="hg-radio-back" aria-label="Back 10 seconds" title="Back 10 seconds">‹</button><button type="button" class="hg-radio-play" aria-label="Play" title="Play"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3v18l15-9z"/></svg></button><button type="button" class="hg-radio-forward" aria-label="Forward 10 seconds" title="Forward 10 seconds">›</button></div><input class="hg-radio-progress" type="range" min="0" max="1000" value="0" step="1" aria-label="Playback position"><div class="hg-radio-volume-row"><span aria-hidden="true">♪</span><input class="hg-radio-volume" type="range" min="0" max="1" value="0.35" step="0.01" aria-label="Volume"></div>' : '<div class="hg-radio-buttons"><button type="button" class="hg-radio-back" aria-label="Назад на 10 секунд" title="Назад на 10 секунд">‹</button><button type="button" class="hg-radio-play" aria-label="Воспроизвести" title="Воспроизвести"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3v18l15-9z"/></svg></button><button type="button" class="hg-radio-forward" aria-label="Вперёд на 10 секунд" title="Вперёд на 10 секунд">›</button></div><input class="hg-radio-progress" type="range" min="0" max="1000" value="0" step="1" aria-label="Позиция воспроизведения"><div class="hg-radio-volume-row"><span aria-hidden="true">♪</span><input class="hg-radio-volume" type="range" min="0" max="1" value="0.35" step="0.01" aria-label="Громкость"></div>';
     const play = controls.querySelector(".hg-radio-play");
     const back = controls.querySelector(".hg-radio-back");
     const forward = controls.querySelector(".hg-radio-forward");
@@ -42,8 +44,8 @@
     };
     const updatePlay = () => {
       const paused = audio.paused || audio.ended;
-      play.setAttribute("aria-label", paused ? "Воспроизвести" : "Пауза");
-      play.title = paused ? "Воспроизвести" : "Пауза";
+      play.setAttribute("aria-label", paused ? tr("Воспроизвести","Play") : tr("Пауза","Pause"));
+      play.title = paused ? tr("Воспроизвести","Play") : tr("Пауза","Pause");
       play.querySelector("path").setAttribute("d", paused ? "M7 3v18l15-9z" : "M6 4h5v16H6z M15 4h5v16h-5z");
     };
     const updateVolume = () => {
@@ -61,7 +63,7 @@
     audio.addEventListener("volumechange", updateVolume);
     // Keep the existing media source and preload setting; nothing is loaded by these controls until needed.
     // On iOS the device handles volume; leave the slider disabled if the browser doesn't permit volume changes.
-    try { audio.volume = 0.35; if (Math.abs(audio.volume - 0.35) > 0.01) { volume.disabled = true; volume.title = "Громкость регулируется на устройстве"; } } catch { volume.disabled = true; volume.title = "Громкость регулируется на устройстве"; }
+    try { audio.volume = 0.35; if (Math.abs(audio.volume - 0.35) > 0.01) { volume.disabled = true; volume.title = tr("Громкость регулируется на устройстве","Volume is controlled on your device"); } } catch { volume.disabled = true; volume.title = tr("Громкость регулируется на устройстве","Volume is controlled on your device"); }
     updateTime(); updatePlay(); updateVolume();
     panel.append(controls); audio.removeAttribute("controls"); panel.classList.add("hg-player-enhanced");
   });
@@ -225,4 +227,37 @@
     if (trigger && trigger.isConnected) trigger.focus({preventScroll:true});
     trigger = null;
   });
+})();
+
+/* Locale links: no automatic redirect, no external translation service. */
+;(() => {
+  const script = document.currentScript;
+  if (!script) return;
+  const root = new URL(".", script.src);
+  const en = document.documentElement.lang === "en";
+  for (const tools of document.querySelectorAll(".hg-tools")) {
+    if (tools.querySelector(".hg-lang-switch")) continue;
+    const group = document.createElement("span");
+    group.className = "hg-lang-switch";
+    group.dataset.lang = en ? "en" : "ru";
+    group.setAttribute("role","group");
+    group.setAttribute("aria-label", en ? "Language" : "Язык сайта");
+    const ruLink = new URL(".",root);
+    const enLink = new URL("en/",root);
+    const here = new URL(location.href);
+    const currentLocale = en ? "en" : "ru";
+    for (const [locale, url, label] of [["ru",ruLink,"Русский"],["en",enLink,"English"]]) {
+      const a = document.createElement("a");
+      a.href = locale === currentLocale ? here.href : url.href;
+      a.lang = locale;
+      a.hreflang = locale;
+      a.textContent = locale.toUpperCase();
+      a.setAttribute("aria-label", label);
+      if (locale === currentLocale) a.setAttribute("aria-current","page");
+      else if(locale==="en") a.title = "Английская версия главной";
+      group.append(a);
+    }
+    tools.prepend(group);
+  }
+  document.querySelectorAll(".hg-lang-switch [aria-current=page]").forEach(a=>a.addEventListener("click",event=>event.preventDefault()));
 })();
