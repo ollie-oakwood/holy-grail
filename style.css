@@ -751,3 +751,11 @@ html[lang="en"] .hg-mobile-hero .hg-en-brand-caption strong{font-size:clamp(7px,
 html[lang="en"] .hg-en-notice{margin:0 0 14px;padding:9px 13px;border:1px dotted var(--hg-tone-b8a797,#b8a797);border-radius:10px;font:400 12px/1.5 var(--font);color:var(--hg-tone-7b5c4a,#7b5c4a)}
 html[lang="en"] .hg-russian-link::after,html[lang="en"] .hg-lang-tag{content:"RU";display:inline-block;margin-left:.45em;padding:1px 5px;border:1px dotted var(--hg-tone-b8a797,#b8a797);border-radius:5px;font:500 8px/1.35 var(--font);color:var(--hg-tone-7b5c4a,#7b5c4a);vertical-align:.12em;text-decoration:none;white-space:nowrap}
 html[lang="en"] .hg-lang-tag{margin:0 .2em}
+
+/* Compact resource links within the existing desktop hero plaque. */
+.hg-header-info.hg-scheme-links{padding:14px 12px 12px 30px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.hg-scheme-links .hg-scheme-group{margin:0;display:grid;gap:5px}
+.hg-scheme-links .hg-scheme-group::before{left:-15px;top:5px;width:5px;height:5px}
+.hg-scheme-links a{display:block;color:var(--hg-tone-982a08,#982a08);font:500 10.5px/1.26 var(--font);text-decoration:none;overflow-wrap:normal}
+.hg-scheme-links a:hover,.hg-scheme-links a:focus-visible{text-decoration:underline;text-underline-offset:2px}
+html[lang="en"] .hg-scheme-links a.hg-russian-link::after{padding:0 3px;margin-left:3px}

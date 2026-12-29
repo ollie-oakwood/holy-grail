@@ -261,3 +261,30 @@
   }
   document.querySelectorAll(".hg-lang-switch [aria-current=page]").forEach(a=>a.addEventListener("click",event=>event.preventDefault()));
 })();
+
+/* Keep the same desktop resource links throughout existing archive pages. */
+;(() => {
+  const script = document.currentScript;
+  if (!script) return;
+  const root = new URL(".", script.src);
+  const en = document.documentElement.lang === "en";
+  const groups = [[["transformer","Схема трансформера · 3D","Transformer · 3D",true],["loss","Loss и градиентный спуск · 3D","Loss & gradient descent · 3D",false]],[["cell","Животная клетка · 3D","Animal cell · 3D",true],["plant-cell","Растительная клетка · 3D","Plant cell · 3D",true]],[["baymini","Бэймини: охотник за свитками","Baymini: Scroll Hunter",false],["trainer","Практикум по инференсу","Inference practicum",false]]];
+  for (const old of document.querySelectorAll(".hg-header-info:not(.hg-scheme-links)")) {
+    const nav = document.createElement("nav");
+    nav.className = "hg-header-info hg-scheme-links";
+    nav.setAttribute("aria-label", en ? "Interactive learning resources" : "Интерактивные пособия");
+    for (const entries of groups) {
+      const group = document.createElement("div");
+      group.className = "hg-info-group hg-scheme-group";
+      for (const [page, ru, english, translated] of entries) {
+        const a = document.createElement("a");
+        a.href = new URL((en && translated ? "en/" : "") + "pages/" + page + ".html",root).href;
+        a.textContent = en ? english : ru;
+        if (en && !translated) { a.hreflang = "ru"; a.className = "hg-russian-link"; }
+        group.append(a);
+      }
+      nav.append(group);
+    }
+    old.replaceWith(nav);
+  }
+})();
