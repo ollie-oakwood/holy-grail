@@ -288,3 +288,11 @@
     old.replaceWith(nav);
   }
 })();
+
+/* Shared archive footer. Preserve the separate credits on learning resources. */
+;(() => {
+  const footer = document.querySelector("footer#hg-bottom.footer");
+  if (!footer || footer.textContent.trim() !== "Holy Grail in silico") return;
+  footer.textContent = "Holy Grail in silico · © 2026 Ollie Oakwood";
+  footer.setAttribute("translate","no");
+})();
