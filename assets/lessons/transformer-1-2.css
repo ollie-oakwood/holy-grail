@@ -122,3 +122,13 @@
 #lesson-1-2 .expert-grid{margin:10px auto}
 #lesson-1-2 .diagram .legend{text-align:center}
 @media(max-width:600px){#lesson-1-2 .lab .select-row{display:grid;grid-template-columns:1fr;gap:4px}#lesson-1-2 select{width:100%;font-size:16px}#lesson-1-2 .select-row span{font-size:14px}}
+
+/* Compact lesson heading in the shared educational-aid typography. */
+#lesson-1-2 .lesson-heading{background:#f4ece3;border-color:#d8c6b7;border-radius:12px;padding:18px 22px 18px}
+#lesson-1-2 .lesson-heading small{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#781f23}
+#lesson-1-2 .lesson-heading .lesson-title{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;font-size:30px;line-height:1.18;letter-spacing:-.5px;color:#781f23;margin:7px 0 10px}
+#lesson-1-2 .lesson-heading p{font-size:15px;line-height:1.5;color:#46372e}
+#lesson-1-2 .lesson-heading .note{font-size:13px;color:#827368}
+@media (min-width:601px){#lesson-1-2 .photo-slot{max-width:580px;margin:12px auto 20px}#lesson-1-2 .photo-slot img{max-width:100%;filter:none}}
+@media (max-width:600px){#lesson-1-2 .lesson-heading{padding:16px 15px}#lesson-1-2 .lesson-heading .lesson-title{font-size:25px;line-height:1.2}}
+@media print{#lesson-1-2 .lesson-heading{background:white;border:0}}
