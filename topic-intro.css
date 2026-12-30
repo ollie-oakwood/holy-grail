@@ -1,0 +1,12 @@
+/* Holy Grail introductory descriptions: original dotted spoiler/quote styling. */
+.hg-post-layout .hg-topic-intro{display:flow-root;margin:0 0 14px;padding:16px 18px;border:1px dotted var(--hg-tone-b8a797,#b8a797);border-radius:12px;background:transparent}
+.hg-post-layout .hg-topic-intro:last-child{margin-bottom:0}
+.hg-post-layout .hg-topic-intro p{text-align:left}
+.hg-post-layout .hg-topic-intro p:last-child{margin-bottom:0}
+.hg-post-layout .hg-topic-intro strong{font-weight:700;color:var(--hg-tone-4c423b,#4c423b)}
+.hg-post-layout .hg-chron-flow{display:flow-root;margin:8px 0 12px}
+.hg-chron-photo{float:right;width:36%;max-width:285px;margin:0 0 16px 30px}
+.hg-chron-photo .image-link{display:block}
+.hg-post-layout .hg-chron-photo img{width:100%;height:auto;max-width:100%;margin:0;border-radius:12px}
+.hg-chron-flow hr{overflow:hidden}
+@media(max-width:768px){.hg-post-layout .hg-topic-intro{padding:14px 15px}.hg-chron-photo{float:none;width:100%;max-width:280px;margin:0 auto 15px}}
