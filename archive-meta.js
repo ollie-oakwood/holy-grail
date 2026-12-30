@@ -424,7 +424,7 @@
   const topnav=document.querySelector(".hg-topnav"), panel=document.getElementById("hg-saved-results");
   if(!topnav && !panel) return;
   if(!document.querySelector("link[data-hg-bookmarks]")){
-    const css=document.createElement("link");css.rel="stylesheet";css.href=new URL("bookmarks.css?v=1",root);css.dataset.hgBookmarks="";document.head.append(css);
+    const css=document.createElement("link");css.rel="stylesheet";css.href=new URL("bookmarks.css?v=2",root);css.dataset.hgBookmarks="";document.head.append(css);
   }
   const clean=(s,n)=>String(s||"").replace(/\s+/g," ").trim().slice(0,n);
   const postKey=(topic,post)=>topic+":"+post;
@@ -448,7 +448,7 @@
   }
   function refresh(){
     const data=read(),known=new Set(data.map(x=>postKey(x.topic,x.post)));
-    for(const [id,p] of books)mark(p.b,known.has(id),p.record.post.slice(5));
+    for(const [id,p] of books)for(const b of p.buttons)mark(b,known.has(id),p.record.post.slice(5));
     if(panel)renderSaved(data);
   }
   function change(record){
@@ -479,7 +479,14 @@
       const b=button(tr("Отложить","Save for later"));
       b.addEventListener("click",()=>change(record));
       meta.append(b);
-      books.set(postKey(topic,post.id),{record,b});
+      const buttons=[b],footer=post.querySelector(".hg-post-share-footer");
+      if(footer){
+        const bottom=button(tr("Отложить","Save for later"));
+        bottom.classList.add("hg-save-ribbon-bottom");
+        bottom.addEventListener("click",()=>change(record));
+        footer.prepend(bottom);buttons.push(bottom);
+      }
+      books.set(postKey(topic,post.id),{record,buttons});
     }
   }
   function renderSaved(data){
