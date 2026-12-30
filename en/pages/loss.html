@@ -543,7 +543,7 @@ function render(){
  $('weightPair').innerHTML=pair.map(i=>'<div class="metric"><small>'+weightName(i)+'</small><b class="number">'+signed(head[i])+'</b><span class="small muted">∂L/∂w = <span class="number">'+signed(current.dw[i])+'</span></span></div>').join('');
  $('etaValue').textContent=Number($('eta').value).toFixed(2);
  const last=history.at(-1),prev=history.at(-2);$('stepMetrics').innerHTML='<div class="metric"><small>Current mean loss</small><b class="number">'+fmt(current.loss,6)+'</b><span class="small muted">'+(prev?'Last step: '+fmt(prev.loss,6)+' → '+fmt(last.loss,6):'Initial value')+'</span></div>';
- $('stepHistory').innerHTML='<thead><tr><th>Step</th><th>'+weightName(pair[0])+'</th><th>'+weightName(pair[1])+'</th><th>Loss</th></tr></thead><tbody>'+history.slice(-14).map((v,i)=>'<tr><td>'+Math.max(0,history.length-14+i)+'</td><td class="number">'+fmt(v.x,4)+'</td><td class="number">'+fmt(v.y,4)+'</td><td class="number">'+fmt(v.loss,5)+'</td></tr>').join('')+'</tbody>';
+ $('stepHistory').innerHTML='<thead><tr><th>Step</th><th>'+weightName(pair[0])+'</th><th>'+weightName(pair[1])+'</th><th>Loss</th></tr></thead><tbody>'+history.slice(-14).map((v,i)=>'<tr><td>'+(Math.max(0,history.length-14)+i)+'</td><td class="number">'+fmt(v.x,4)+'</td><td class="number">'+fmt(v.y,4)+'</td><td class="number">'+fmt(v.loss,5)+'</td></tr>').join('')+'</tbody>';
  if(mode==='loss')drawFlow();else if(mode==='descent')drawSurface();else bDrawAll();
 }
 $('presetA').onclick=()=>{preset=0;input=PRESETS[0].slice();init()};$('presetB').onclick=()=>{preset=1;input=PRESETS[1].slice();init()};
@@ -811,7 +811,7 @@ try{init();switchMode(location.hash==="#loss"?"loss":location.hash==="#descent"?
  const examples=JSON.parse(document.getElementById('gf-data').textContent),$=id=>document.getElementById(id),wires=[...document.querySelectorAll('.gf-wire')],ns='http://www.w3.org/2000/svg';
  let e=0,b=2,phase=-1,playing=false,timer=null;
  const pulses=wires.map((w,i)=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',w.getAttribute('d'));p.setAttribute('class','gf-pulse gf-idle');p.style.animationDelay=(-i*.13)+'s';$('gf-pulses').append(p);return p});
- const fmt=x=>x.toExponential(3).replace('.',',').replace('e-','·10⁻').replace(/⁻([0-9]+)/,(_,n)=>'⁻'+[...n].map(v=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+v]).join(''));
+ const fmt=x=>x.toExponential(3).replace('e-','·10⁻').replace(/⁻([0-9]+)/,(_,n)=>'⁻'+[...n].map(v=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+v]).join(''));
  function draw(){
   const example=examples[e],v=example.blocks[b],max=Math.max(...example.blocks.flatMap(z=>[z.out,z.mid,z.inp,z.mlp,z.attn]));
   for(const [id,k] of [['gf-out-val','out'],['gf-mid-val','mid'],['gf-in-val','inp'],['gf-res1','out'],['gf-mlp-val','mlp'],['gf-res2','mid'],['gf-attn-val','attn']])$(id).textContent=fmt(v[k]);

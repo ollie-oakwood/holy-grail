@@ -543,7 +543,7 @@ function render(){
  $('weightPair').innerHTML=pair.map(i=>'<div class="metric"><small>'+weightName(i)+'</small><b class="number">'+signed(head[i])+'</b><span class="small muted">∂L/∂w = <span class="number">'+signed(current.dw[i])+'</span></span></div>').join('');
  $('etaValue').textContent=Number($('eta').value).toFixed(2);
  const last=history.at(-1),prev=history.at(-2);$('stepMetrics').innerHTML='<div class="metric"><small>Средний loss сейчас</small><b class="number">'+fmt(current.loss,6)+'</b><span class="small muted">'+(prev?'Последний шаг: '+fmt(prev.loss,6)+' → '+fmt(last.loss,6):'Исходное значение')+'</span></div>';
- $('stepHistory').innerHTML='<thead><tr><th>Шаг</th><th>'+weightName(pair[0])+'</th><th>'+weightName(pair[1])+'</th><th>Loss</th></tr></thead><tbody>'+history.slice(-14).map((v,i)=>'<tr><td>'+Math.max(0,history.length-14+i)+'</td><td class="number">'+fmt(v.x,4)+'</td><td class="number">'+fmt(v.y,4)+'</td><td class="number">'+fmt(v.loss,5)+'</td></tr>').join('')+'</tbody>';
+ $('stepHistory').innerHTML='<thead><tr><th>Шаг</th><th>'+weightName(pair[0])+'</th><th>'+weightName(pair[1])+'</th><th>Loss</th></tr></thead><tbody>'+history.slice(-14).map((v,i)=>'<tr><td>'+(Math.max(0,history.length-14)+i)+'</td><td class="number">'+fmt(v.x,4)+'</td><td class="number">'+fmt(v.y,4)+'</td><td class="number">'+fmt(v.loss,5)+'</td></tr>').join('')+'</tbody>';
  if(mode==='loss')drawFlow();else if(mode==='descent')drawSurface();else bDrawAll();
 }
 $('presetA').onclick=()=>{preset=0;input=PRESETS[0].slice();init()};$('presetB').onclick=()=>{preset=1;input=PRESETS[1].slice();init()};
