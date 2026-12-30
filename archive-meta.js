@@ -415,3 +415,99 @@
   window.addEventListener("storage",event=>{if(event.key===null||event.key.startsWith(READ_PREFIX)||event.key.startsWith(LEGACY_READ_PREFIX))syncUnread();});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){syncUnread();if(Date.now()-lastRefresh>TTL)refresh();}});
 })();
+
+/* Personal bookmarks: stable per-post links; never changes the archive or read status. */
+;(() => {
+  if(typeof document==="undefined" || !document.currentScript) return;
+  const root=new URL(".",document.currentScript.src), en=document.documentElement.lang==="en" || (document.getElementById("hg-saved-results") && new URLSearchParams(location.search).get("lang")==="en");
+  const tr=(ru,eng)=>en?eng:ru, key="hg.saved-posts.v1";
+  const topnav=document.querySelector(".hg-topnav"), panel=document.getElementById("hg-saved-results");
+  if(!topnav && !panel) return;
+  if(!document.querySelector("link[data-hg-bookmarks]")){
+    const css=document.createElement("link");css.rel="stylesheet";css.href=new URL("bookmarks.css?v=1",root);css.dataset.hgBookmarks="";document.head.append(css);
+  }
+  const clean=(s,n)=>String(s||"").replace(/\s+/g," ").trim().slice(0,n);
+  const postKey=(topic,post)=>topic+":"+post;
+  function read(){
+    try{
+      const data=JSON.parse(localStorage.getItem(key)||"[]");
+      if(!Array.isArray(data))return [];
+      return [...new Map(data.filter(x=>x&&/^\d+$/.test(x.topic)&&/^post-\d+$/.test(x.post)).map(x=>[postKey(x.topic,x.post),x])).values()];
+    }catch{return [];}
+  }
+  function write(data){try{localStorage.setItem(key,JSON.stringify(data));return true;}catch{return false;}}
+  const icon='<svg aria-hidden="true" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><path d="M5 3.5h10a1 1 0 0 1 1 1V21l-6-4.8L4 21V4.5a1 1 0 0 1 1-1z"/></svg>';
+  const books=new Map();
+  function button(label){
+    const b=document.createElement("button");b.type="button";b.className="hg-save-ribbon";b.innerHTML=icon;
+    b.setAttribute("aria-label",label);b.title=label;return b;
+  }
+  function mark(b,saved,number){
+    const label=saved?tr("Убрать из отложенного","Remove from saved"):tr("Отложить","Save for later");
+    b.setAttribute("aria-pressed",String(saved));b.setAttribute("aria-label",label+" #"+number);b.title=label;
+  }
+  function refresh(){
+    const data=read(),known=new Set(data.map(x=>postKey(x.topic,x.post)));
+    for(const [id,p] of books)mark(p.b,known.has(id),p.record.post.slice(5));
+    if(panel)renderSaved(data);
+  }
+  function change(record){
+    const data=read(),id=postKey(record.topic,record.post),index=data.findIndex(x=>postKey(x.topic,x.post)===id);
+    if(index>=0)data.splice(index,1);
+    else data.unshift({...record,savedAt:Date.now()});
+    if(!write(data)){window.alert(tr("Не удалось сохранить закладку в этом браузере.","Could not save your bookmark in this browser."));return false;}
+    refresh();return true;
+  }
+  if(topnav && !topnav.querySelector(".hg-saved-link")){
+    const link=document.createElement("a");link.className="hg-saved-link";
+    link.href=new URL("saved.html"+(en?"?lang=en":""),root);link.textContent=tr("Отложено","Saved");
+    if(panel)link.setAttribute("aria-current","page");
+    const reference=topnav.querySelector(".hg-mark-read") || topnav.querySelector(".hg-mobile-project");
+    if(reference)reference.before(link);else topnav.append(link);
+  }
+  const topic=location.pathname.match(/\/topics\/(\d+)\.html$/)?.[1];
+  if(topic){
+    const title=clean(document.querySelector(".wrap.article > h1")?.textContent,180)||"Holy Grail in silico";
+    for(const post of document.querySelectorAll("article.forum-post")){
+      if(!/^post-\d+$/.test(post.id)||post.querySelector(".hg-save-ribbon"))continue;
+      const meta=post.querySelector(".post-meta"),body=post.querySelector(".post-body-content");
+      if(!meta||!body)continue;
+      const hd=body.querySelector(".lesson-title,.hg-book-flow .hg-wrap-first,.hg-sf-series-author,h2,h3"), first=body.querySelector("p");
+      const heading=clean(hd?.innerText||hd?.textContent,180);
+      const paragraph=clean(first?.innerText||first?.textContent,200);
+      const record={topic,post:post.id,title,heading,excerpt:paragraph===heading?"":paragraph,author:clean(post.querySelector(".post-author-name")?.textContent,80),date:clean(meta.querySelector("time")?.textContent,40)};
+      const b=button(tr("Отложить","Save for later"));
+      b.addEventListener("click",()=>change(record));
+      meta.append(b);
+      books.set(postKey(topic,post.id),{record,b});
+    }
+  }
+  function renderSaved(data){
+    const status=document.getElementById("hg-saved-status");panel.replaceChildren();
+    if(status)status.textContent=data.length?tr("Сохранено сообщений: ","Saved posts: ")+data.length:tr("Здесь будут ваши отложенные публикации.","Your saved posts will appear here.");
+    if(!data.length){
+      const empty=document.createElement("p");empty.className="hg-saved-empty";empty.textContent=tr("Нажмите на ленточку рядом с датой любого сообщения, чтобы вернуться к нему позже.","Tap the ribbon next to any post’s date to save it for later.");panel.append(empty);return;
+    }
+    for(const rec of data){
+      const card=document.createElement("article");card.className="hg-search-result hg-saved-card";
+      const m=document.createElement("p");m.className="hg-search-result-meta";
+      m.textContent=[clean(rec.title,180),"#"+rec.post.slice(5),clean(rec.date,40),clean(rec.author,80)].filter(Boolean).join(" · ");
+      const h=document.createElement("h3"),a=document.createElement("a");a.className="hg-search-title-link";
+      a.href=new URL("topics/"+rec.topic+".html#"+rec.post,root);a.textContent=clean(rec.heading,180)||clean(rec.title,180)+" · #"+rec.post.slice(5);h.append(a);
+      const remove=button(tr("Убрать из отложенного","Remove from saved"));
+      mark(remove,true,rec.post.slice(5));remove.addEventListener("click",()=>{if(change(rec)){const next=panel.querySelector(".hg-save-ribbon");if(next)next.focus();else document.getElementById("hg-saved-heading")?.focus();}});
+      card.append(m,h,remove);
+      if(rec.excerpt){const p=document.createElement("p");p.className="hg-search-excerpt";p.textContent=clean(rec.excerpt,200);card.append(p);}
+      panel.append(card);
+    }
+  }
+  if(panel && en){
+    document.documentElement.lang="en";document.title="Saved posts | Holy Grail in silico";
+    document.getElementById("hg-saved-heading").textContent="Saved posts";
+    document.getElementById("hg-saved-intro").textContent="Your bookmarks are stored in this browser.";
+    const labels={"Домой":"Home","Поиск":"Search (RU)","Недавние публикации":"Recent posts (RU)","Бэймини":"Baymini (RU)"}; for(const link of topnav.querySelectorAll("a"))if(labels[link.textContent])link.textContent=labels[link.textContent]; const home=topnav.querySelector("a"); if(home)home.href=new URL("en/",root); document.querySelector(".breadcrumbs span:last-child").textContent="Saved";
+  }
+  refresh();
+  window.addEventListener("storage",e=>{if(e.key===key||e.key===null)refresh();});
+  window.addEventListener("pageshow",refresh);
+})();
