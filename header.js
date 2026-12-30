@@ -296,3 +296,17 @@
   footer.textContent = "Holy Grail in silico · © 2026 Ollie Oakwood";
   footer.setAttribute("translate","no");
 })();
+
+/* The novel badge is a fixed English title, independent of browser translation. */
+;(() => {
+  for (const badge of document.querySelectorAll(".hg-nox-badge")) {
+    badge.classList.add("notranslate");
+    badge.setAttribute("translate","no");
+    for (const [selector,label] of [["span","HARD SCI-FI TECHNOTHRILLER"],["strong","TIER IV: CODE NθX"]]) {
+      const node=badge.querySelector(selector);
+      if(!node) continue;
+      node.lang="en";
+      if(node.textContent!==label) node.textContent=label;
+    }
+  }
+})();
