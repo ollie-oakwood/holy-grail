@@ -769,3 +769,13 @@ main.wrap:not(.hg-embed-wrap) .hg-search-result:hover{background:var(--hg-tone-f
 @media(max-width:355px){
  .hg-move-notice{min-block-size:calc(4 * 1.45em)}
 }
+
+/* Keep standalone article illustrations compact on desktop; authored layouts,
+   figure grids, explicit sizing and the full-size lightbox remain unchanged. */
+@media (min-width:769px){
+ .hg-post-layout .post-body-content .post-paper p>.image-link:not([style])>img:not([style]),
+ .hg-post-layout .post-body-content .post-paper p>img:not([style]){
+  max-width:min(100%,500px);max-height:470px;width:auto;height:auto;object-fit:contain;
+  margin-left:auto;margin-right:auto;
+ }
+}
