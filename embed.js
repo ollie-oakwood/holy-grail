@@ -26,7 +26,8 @@
          const rect=child.getBoundingClientRect();
          if(rect.height&&win.getComputedStyle(child).visibility!=="hidden")bottom=Math.max(bottom,rect.bottom+scroll);
        }
-       const height=Math.ceil(bottom)+2;
+       const reserved=!isTrainer&&frame.dataset.embed==='baymini'&&typeof win.bayminiReserveHeight==='function'?win.bayminiReserveHeight():0;
+       const height=Math.max(Math.ceil(bottom)+2,reserved);
        if(Number.isFinite(height)&&height>=120&&height<=(isTrainer?200000:20000)&&Math.abs(height-lastHeight)>1){
          frame.style.height=height+"px"; frame.setAttribute("scrolling","no");lastHeight=height;
        }
