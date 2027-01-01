@@ -1290,9 +1290,9 @@ function drawIntroText(){
  const chars=phrase.lines.reduce((a,line)=>a+Array.from(line).length,0);
  let count=reduced?chars:Math.floor(t*40)+1;
  const alpha=reduced?1:Math.min(1,t/.10)*fade;
- g.save();g.globalAlpha=alpha;g.font='600 55px Georgia, serif';g.textAlign='left';g.textBaseline='middle';
+ g.save();g.globalAlpha=alpha;g.font='600 49px Georgia, serif';g.textAlign='left';g.textBaseline='middle';
  g.fillStyle='#60412e';g.shadowColor='rgba(255,244,218,.95)';g.shadowBlur=15;g.shadowOffsetY=1;
- const leading=66,startY=180-(phrase.lines.length-1)*leading/2;
+ const leading=59,startY=180-(phrase.lines.length-1)*leading/2;
  for(let i=0;i<phrase.lines.length;i++){const full=phrase.lines[i],a=Array.from(full),part=a.slice(0,Math.max(0,count)).join(''),x=(W-g.measureText(full).width)/2,y=startY+i*leading;g.fillText(part,x,y);count-=a.length;}
  g.restore();
 }
