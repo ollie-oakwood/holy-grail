@@ -276,7 +276,16 @@
     const unique=[...new Map(entries.map(t=>[t.url,t])).values()];
     save(key,unique);return unique;
   }
+  const isNavigation = title => /^(?:навигация|navigation)$/iu.test(String(title||"").trim());
+  const navPinIcon = "<svg class=\"hg-nav-pin\" aria-hidden=\"true\" focusable=\"false\" width=\"11\" height=\"11\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"flex:none;vertical-align:-1px;margin-inline-start:5px;opacity:.72\"><path d=\"m9.5 2 4.5 4.5-2.2.7-2 2 .3 2.4-5.7-5.7 2.4.3 2-2L9.5 2ZM7 9l-4 4\"/></svg>";
+  function decorateNavigation(link) {
+    if (!link || !isNavigation(link.textContent)) return false;
+    if (!link.querySelector(".hg-nav-pin")) link.insertAdjacentHTML("beforeend",navPinIcon);
+    link.title=tr("Закреплённая тема","Pinned topic");
+    return true;
+  }
   function renderSectionTopics(section,entries) {
+    entries=[...entries].sort((a,b)=>Number(isNavigation(b.title))-Number(isNavigation(a.title)));
     const info=section.querySelector(".forum-info");
     if (!info) return;
     let details=info.querySelector(".hg-section-topics");
@@ -290,13 +299,13 @@
     }
     entries.forEach(entry=>{
       const row=document.createElement("li"), link=document.createElement("a");
-      link.href=entry.url;link.textContent=localTopicTitle(entry.title,entry.url);languageLink(link);row.append(link);list.append(row);
+      link.href=entry.url;link.textContent=localTopicTitle(entry.title,entry.url);languageLink(link);decorateNavigation(link);row.append(link);list.append(row);
     });
     const current=details.querySelector("ul");
     if (current) {
       // Preserve keyboard focus when a cached or refreshed list is unchanged.
       const currentLinks=[...current.querySelectorAll("li > a:not(.hg-unread-jump)")];
-      if (entries.length && currentLinks.length===entries.length && currentLinks.every((a,i)=>a.href===entries[i].url&&a.textContent===localTopicTitle(entries[i].title,entries[i].url))) return;
+      if (entries.length && currentLinks.length===entries.length && currentLinks.every((a,i)=>a.href===entries[i].url&&a.textContent===localTopicTitle(entries[i].title,entries[i].url))) { currentLinks.forEach(decorateNavigation); return; }
       current.replaceWith(list);
     } else details.append(list);
   }
@@ -366,12 +375,15 @@
   }
   async function updateForum() {
     const rows=[...rowList.querySelectorAll(".forum-topic-row")];
+    const navRows=rows.filter(row=>isNavigation(row.querySelector(".topic-name-text a")?.textContent));
+    navRows.forEach(row=>{row.dataset.hgNavPin="1";row.dataset.status=String(row.dataset.status).includes("closed")?"important-closed":"important";const icon=row.querySelector(".topic-status-icon");if(icon){icon.title="Важная тема";icon.setAttribute("aria-label","Важная тема");}});
+    if(navRows.some((row,i)=>rows[i]!==row)) navRows.slice().reverse().forEach(row=>rowList.prepend(row));
     const results=await Promise.allSettled(rows.map(row=>topic(row.querySelector(".topic-name-text a").href)));
     const reordered=rows.some((row,i)=>results[i].status==="fulfilled" && row.dataset.last!==results[i].value.latest.date);
     results.forEach((result,i)=>{if(result.status==="fulfilled")updateRow(rows[i],result.value);});
     if (reordered && results.every(r=>r.status==="fulfilled")) {
       const ranked=rows.map((row,i)=>({row,meta:results[i].value,i}));
-      const pinned=row=>String(row.dataset.status).includes("important")?1:0;
+      const pinned=row=>row.dataset.hgNavPin==="1"?2:String(row.dataset.status).includes("important")?1:0;
       ranked.sort((a,b)=>pinned(b.row)-pinned(a.row)||b.meta.latest.epoch-a.meta.latest.epoch||a.i-b.i);
       ranked.forEach(({row})=>rowList.append(row));
     }
